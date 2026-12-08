@@ -22,8 +22,17 @@ const text = (await page.locator('#root').innerText().catch(() => '')).trim();
 console.log(`root text length: ${text.length}`);
 console.log(text.slice(0, 300));
 for (const e of errors) console.log(e);
+// Print check: the page must not be blank when printed (Ctrl+P).
+await page.emulateMedia({ media: 'print' });
+const printed = await page.evaluate(() => {
+  const root = document.getElementById('root');
+  if (!root || getComputedStyle(root).display === 'none') return 0;
+  return (root.innerText || '').trim().length;
+});
+console.log(`print text length: ${printed}`);
+if (printed < 200) errors.push('print: page is blank in print media');
 await browser.close();
 
-const ok = text.includes('günstiger') || text.includes('Schnellcheck');
+const ok = (text.includes('günstiger') || text.includes('Schnellcheck')) && printed >= 200;
 if (!ok) { console.error('FAIL: page is blank or answer missing'); process.exit(1); }
 console.log('PASS: site renders');

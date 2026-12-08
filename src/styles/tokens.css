@@ -243,8 +243,12 @@ body {
 @media print {
   @page { size: A4; margin: 15mm; }
   body { background: #fff; color: #000; font-size: 10.5pt; }
-  body > *:not(.print-sheet), .no-print, .tip, .info-icon, .segmented, button, svg.chart, .recharts-wrapper { display: none !important; }
+  /* Never hide #root itself: the app (or the adviser one-pager) lives inside it. */
+  .no-print, .tip, .info-icon, .segmented, button, .skip-link, svg.chart, .recharts-wrapper { display: none !important; }
   .print-sheet { display: block !important; }
+  html, body, #root { background: #fff !important; color: #000 !important; }
+  * { color-scheme: light; box-shadow: none !important; }
+  .card, .block, .answer, .measure { color: #000 !important; background: #fff !important; }
   .card, .block { box-shadow: none; border: 0; border-top: 1px solid #000; border-radius: 0; background: #fff; padding: 4pt 0; break-inside: avoid; }
   .badge, .prov, .chip { background: none !important; color: #000 !important; border: 1px solid #000; }
   .years, .ledger { font-size: 9.5pt; } .years th, .years td { color: #000; }
