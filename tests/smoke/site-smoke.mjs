@@ -9,7 +9,8 @@ const { chromium } = require('playwright');
 
 const url = process.argv[2] ?? 'http://localhost:4173/';
 const browser = await chromium.launch();
-const page = await browser.newPage();
+const ctx = await browser.newContext({ locale: 'de-DE' });
+const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}\n${e.stack ?? ''}`));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
@@ -33,6 +34,21 @@ console.log(`print text length: ${printed}`);
 if (printed < 200) errors.push('print: page is blank in print media');
 await browser.close();
 
-const ok = (text.includes('günstiger') || text.includes('Schnellcheck')) && printed >= 200;
+// Each language must render its own answer.
+const langs = { en: 'Quick check', uk: 'Швидка перевірка' };
+let langOk = true;
+for (const [lang, marker] of Object.entries(langs)) {
+  const b2 = await chromium.launch();
+  const p2 = await (await b2.newContext({ locale: 'de-DE' })).newPage();
+  p2.on('pageerror', (e) => errors.push(`pageerror(${lang}): ${e.message}`));
+  await p2.goto(url.replace(/#.*$/, '') + '#' + lang, { waitUntil: 'networkidle' });
+  const t2 = await p2.locator('#root').innerText();
+  const htmlLang = await p2.evaluate(() => document.documentElement.lang);
+  console.log(`${lang}: text ${t2.length}, html lang=${htmlLang}, marker ${t2.includes(marker)}`);
+  if (!t2.includes(marker) || !htmlLang.startsWith(lang)) langOk = false;
+  await b2.close();
+}
+for (const e of errors.slice(-5)) console.log(e);
+const ok = (text.includes('günstiger') || text.includes('Schnellcheck')) && printed >= 200 && langOk;
 if (!ok) { console.error('FAIL: page is blank or answer missing'); process.exit(1); }
 console.log('PASS: site renders');
