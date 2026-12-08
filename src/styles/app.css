@@ -400,3 +400,4 @@ table.results tfoot tr.total th, table.results tfoot tr.total td { font-size: va
 @media (max-width: 900px) { .share__menu { right: auto; left: 0; } }
 .tag { font-size: var(--fs-xs); color: var(--c-text-muted); margin-left: var(--s-1); }
 .tag--positive { color: var(--c-positive); font-weight: var(--fw-medium); }
+.disclaimer--footer .btn--link { padding: 0 var(--s-1); font-size: inherit; }

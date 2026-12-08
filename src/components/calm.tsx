@@ -58,7 +58,7 @@ export function TipCard({ ranked, applied, onApply, onUnapply, onMore }: {
   onApply: (a: AppliedMeasure) => void; onUnapply: (id: string) => void; onMore: () => void;
 }) {
   const t = useT();
-  const cand = [...ranked.top].filter((r) => (r.m.changes || r.m.deltas) && r.vsRecommended > 0.5 && !applied.some((a) => a.id === r.m.id)).sort((a, b) => b.vsRecommended - a.vsRecommended)[0];
+  const cand = [...ranked.top].filter((r) => (r.m.changes || r.m.deltas) && r.m.risk !== 'hoch' && r.vsRecommended > 0.5 && !applied.some((a) => a.id === r.m.id)).sort((a, b) => b.vsRecommended - a.vsRecommended)[0];
   if (!cand && applied.length === 0) return null;
   if (!cand) {
     return (

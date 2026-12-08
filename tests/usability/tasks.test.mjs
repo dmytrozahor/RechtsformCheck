@@ -44,7 +44,10 @@ const browser = await chromium.launch();
 // ---- T1: freelancer, 70 000 EUR -> answer to "Einzelunternehmen oder GmbH?" in <= 3 interactions
 { const { ctx, page, errors } = await fresh(browser); const s = new Session(page); const notes = [];
   try {
-    s.n++; await profitInput(page).click(); await profitInput(page).fill('70000'); await page.keyboard.press('Tab');
+    s.n++; await profitInput(page).click(); await profitInput(page).fill('70000');
+    // Friction check: Tab from Gewinn lands on the Gemeinde combobox, whose list opens on focus and covers the Tätigkeit control
+    await page.keyboard.press('Tab'); const covered = (await page.getByRole('option').count()) > 0; await page.keyboard.press('Escape');
+    if (covered) notes.push('friction: tabbing out of Gewinn opens the Gemeinde list on focus (covers Tätigkeit/Gründer:innen until closed)');
     await s.click(label(page, /^\s*Freiberuflich\s*$/)); await page.waitForTimeout(400);
     const t = await body(page);
     const m = t.match(/[^\n]*(günstig|gleich teuer)[^\n]*/); if (m) notes.push(`answer: "${m[0].slice(0, 150)}"`);

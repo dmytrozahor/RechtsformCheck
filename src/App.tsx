@@ -266,8 +266,7 @@ function AppInner() {
       )}
 
       <footer className="footer no-print">
-        <p className="disclaimer disclaimer--footer" role="note">{t('ui.disclaimer')} <button type="button" className="btn btn--link" onClick={() => showHelp(true)}>{t('calm.learn_more')}</button></p>
-        <p className="footer__links"><button type="button" className="btn btn--link" aria-expanded={helpOpen} onClick={() => (helpOpen ? setHelpOpen(false) : showHelp(false))}>{t('calm.help')}</button></p>
+        <p className="disclaimer disclaimer--footer" role="note">{t('ui.disclaimer')} <button type="button" className="btn btn--link" onClick={() => showHelp(true)}>{t('calm.learn_more')}</button> · <button type="button" className="btn btn--link" aria-expanded={helpOpen} onClick={() => (helpOpen ? setHelpOpen(false) : showHelp(false))}>{t('calm.help')}</button></p>
       </footer>
     </div>
     </DepthCtx.Provider>
