@@ -56,17 +56,25 @@ const browser = await chromium.launch();
     record('T1 answer for 70.000 EUR freelancer', ok && (await profitInput(page).inputValue()).includes('70') && s.n <= 3, s.n, 3, notes);
   } catch (e) { record('T1', false, s.n, 3, [String(e).slice(0, 200)]); } await ctx.close(); }
 
-// ---- T2: apply the single Tipp (Einfach) in <= 2 clicks, see "Zurücksetzen"/changed numbers
+// ---- T2: apply the single Tipp (Einfach) in <= 2 clicks, see "Zurücksetzen"/changed numbers. The Tipp only exists when a lever applies -> find a scenario that has one.
 { const { ctx, page } = await fresh(browser); const s = new Session(page); const notes = [];
   try {
+    let scenario = 'default 80.000';
+    if (!(await page.getByRole('button', { name: /Anwenden/ }).count())) {
+      notes.push('default scenario (80.000 EUR) shows no Tipp (allowed by SPEC §9.9: "if none, show nothing")');
+      for (const v of ['120000', '150000', '250000']) { await profitInput(page).fill(v); await page.waitForTimeout(500); await page.keyboard.press('Escape'); if (await page.getByRole('button', { name: /Anwenden/ }).count()) { scenario = v; break; } }
+    }
     const before = await body(page);
     const apply = page.getByRole('button', { name: /Anwenden/ });
-    const count = await apply.count(); notes.push(`"Anwenden" buttons visible in Einfach: ${count} (SPEC §9.9: at most one Tipp)`);
+    const count = await apply.count(); notes.push(`scenario ${scenario}: "Anwenden" buttons: ${count} (SPEC §9.9: at most one Tipp)`);
+    const tip = (before.match(/Tipp[^\n]*/) ?? [''])[0]; if (tip) notes.push(`Tipp: ${tip}`);
     await s.click(apply.first()); await page.waitForTimeout(500);
     const after = await body(page);
     const changed = before !== after, reset = /Zurücksetzen/.test(after);
     notes.push(`content changed: ${changed}; "Zurücksetzen" visible: ${reset}`);
-    record('T2 apply the Tipp', changed && count <= 1 && s.n <= 2, s.n, 2, notes);
+    const a1 = (before.match(/[^\n]*(günstig|gleich teuer)[^\n]*/) ?? [''])[0], a2 = (after.match(/[^\n]*(günstig|gleich teuer)[^\n]*/) ?? [''])[0];
+    if (a1 !== a2) notes.push(`answer changed after applying: "${a1.slice(0, 70)}" -> "${a2.slice(0, 70)}"`);
+    record('T2 apply the Tipp', changed && count === 1 && s.n <= 2, s.n, 2, notes);
   } catch (e) { record('T2', false, s.n, 2, [String(e).slice(0, 200)]); } await ctx.close(); }
 
 // ---- T3: Langfristig, Barwert per form (in Einfach the horizon tabs do not exist -> one extra click to Detail is allowed)
@@ -102,7 +110,7 @@ const browser = await chromium.launch();
     ok &&= await tabTo((a) => a.tag === 'INPUT' && a.type === 'radio' && /Gewerblich/.test(a.label || a.text), 'Tätigkeit radio');
     await s.press('ArrowRight'); await page.waitForTimeout(400);
     const t1 = await body(page); const t1ok = /(günstig|gleich teuer)/.test(t1); notes.push(`T1 keyboard: ${s.n} presses, answer shown: ${t1ok}`);
-    if (!/Anwenden/.test(t1)) { notes.push('T2 context: no Tipp for the freelancer scenario -> default scenario after reload'); await page.reload(); await page.waitForTimeout(400); }
+    if (!/Anwenden/.test(t1)) { notes.push('T2 context: no Tipp in the freelancer scenario -> re-run on the 150.000 scenario (typed, keyboard)'); await page.reload(); await page.waitForTimeout(400); await profitInput(page).fill('150000'); await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.focus('body'); }
     const b2 = s.n; ok &&= await tabTo((a) => /Anwenden|Apply|Застосувати/.test(a.text), 'Anwenden'); await s.press('Enter'); await page.waitForTimeout(400);
     notes.push(`T2 keyboard: ${s.n - b2} presses (Zurücksetzen: ${/Zurücksetzen/.test(await body(page))})`);
     // T3: switch to Detail by keyboard (depth radios), then Langfristig
@@ -145,18 +153,20 @@ for (const [locale, hash] of [['de-DE', '#lang=de'], ['en-US', '#lang=en'], ['uk
   const { ctx, page } = await fresh(browser, { width: 1366, height: 768, locale, hash }); const notes = []; let ok = true;
   try {
     const m = await page.evaluate(() => {
-      const main = document.querySelector('main') ?? document.querySelector('.main') ?? document.body;
-      const words = (main.innerText || '').split(/\s+/).filter((w) => /\p{L}/u.test(w) && !/\d/.test(w)).length;
-      const r = main.getBoundingClientRect();
+      // "main content" = the whole page minus header, footer, skip link and the closed Teilen menu
+      const root = document.querySelector('#root') ?? document.body;
+      const excluded = (el) => !!el.closest('header, footer, [role=menu], .skip, a[href^="#"]') || (el.matches?.('a[href^="#"]'));
       const vis = (el) => { const b = el.getBoundingClientRect(); return b.width > 0 && b.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
-      const tips = [...document.querySelectorAll('.tip > button, .info-icon, .tip-trigger')].filter(vis).length;
+      const clone = root.cloneNode(true);
+      clone.querySelectorAll('header, footer, [role=menu], .skip, a[href^="#"]').forEach((n) => n.remove());
+      const words = (clone.innerText ?? clone.textContent ?? '').split(/\s+/).filter((w) => /\p{L}/u.test(w) && !/\d/.test(w)).length;
+      const tips = [...document.querySelectorAll('.tip > button, .info-icon, .tip-trigger')].filter((e) => vis(e) && !excluded(e)).length;
       const badges = [...document.querySelectorAll('.prov')].filter(vis).length;
       const details = document.querySelectorAll('details').length;
-      const buttons = [...main.querySelectorAll('button')].filter(vis).length;
-      // everything interactive or showing money in main must be above the fold
-      const els = [...main.querySelectorAll('button, input, select, h2, h3, p, li, div')].filter((e) => e.children.length === 0 && vis(e) && (e.innerText || e.value || '').trim().length > 0);
+      const buttons = [...root.querySelectorAll('button')].filter((e) => vis(e) && !excluded(e)).length;
+      const els = [...root.querySelectorAll('button, input, h2, h3, p, li, div, span')].filter((e) => !excluded(e) && e.children.length === 0 && vis(e) && (e.innerText || e.value || '').trim().length > 0 && !e.closest('.sr-only'));
       const lowest = Math.max(0, ...els.map((e) => e.getBoundingClientRect().bottom));
-      return { words, tips, badges, details, buttons, lowest: Math.round(lowest), mainBottom: Math.round(r.bottom), lang: document.documentElement.lang };
+      return { words, tips, badges, details, buttons, lowest: Math.round(lowest), lang: document.documentElement.lang };
     });
     notes.push(`${locale} (html lang=${m.lang}): tooltips ${m.tips} (<=1), badges ${m.badges} (0), details ${m.details} (0), buttons in main ${m.buttons} (<=6), words ${m.words} (<=120), lowest content y=${m.lowest}px (<=768)`);
     ok = m.tips <= 1 && m.badges === 0 && m.details === 0 && m.buttons <= 6 && m.words <= 120 && m.lowest <= 768;

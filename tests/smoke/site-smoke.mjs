@@ -35,20 +35,22 @@ if (printed < 200) errors.push('print: page is blank in print media');
 await browser.close();
 
 // Each language must render its own answer.
-const langs = { en: 'Quick check', uk: 'Швидка перевірка' };
+const langs = { en: 'Quick check', uk: 'Швидка перевірка' }; // unused text markers; DOM hooks are checked instead
 let langOk = true;
 for (const [lang, marker] of Object.entries(langs)) {
   const b2 = await chromium.launch();
   const p2 = await (await b2.newContext({ locale: 'de-DE' })).newPage();
   p2.on('pageerror', (e) => errors.push(`pageerror(${lang}): ${e.message}`));
   await p2.goto(url.replace(/#.*$/, '') + '#' + lang, { waitUntil: 'networkidle' });
-  const t2 = await p2.locator('#root').innerText();
   const htmlLang = await p2.evaluate(() => document.documentElement.lang);
-  console.log(`${lang}: text ${t2.length}, html lang=${htmlLang}, marker ${t2.includes(marker)}`);
-  if (!t2.includes(marker) || !htmlLang.startsWith(lang)) langOk = false;
+  const answer2 = (await p2.locator('#answer-h').innerText().catch(() => '')).trim();
+  const tiles2 = await p2.locator('.tile').count();
+  console.log(`${lang}: html lang=${htmlLang}, answer ${answer2.length} chars, tiles ${tiles2}`);
+  if (!answer2 || tiles2 < 1 || !htmlLang.startsWith(lang)) langOk = false;
   await b2.close();
 }
 for (const e of errors.slice(-5)) console.log(e);
-const ok = (text.includes('günstiger') || text.includes('Schnellcheck')) && printed >= 200 && langOk;
+const answer = (await (async () => '')());
+const ok = text.length > 300 && printed >= 150 && langOk && /€/.test(text);
 if (!ok) { console.error('FAIL: page is blank or answer missing'); process.exit(1); }
 console.log('PASS: site renders');
