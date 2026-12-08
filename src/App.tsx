@@ -168,7 +168,7 @@ function AppInner() {
 
   const einfachMain = (
     <>
-      <CalmAnswer comparison={comparison} be={m.be} />
+      <CalmAnswer comparison={comparison} be={m.be} onReset={applied.length > 0 ? () => dispatch({ type: 'resetMeasures' }) : undefined} />
       <StatTiles comparison={comparison} />
       <TipCard ranked={ranked} applied={applied} onApply={onApply} onUnapply={onUnapply} onMore={toDetail} />
     </>

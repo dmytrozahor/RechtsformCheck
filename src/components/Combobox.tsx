@@ -186,7 +186,7 @@ export function Combobox({ text, onText, options, onSelect, customRow, listLabel
           aria-expanded={show} aria-controls={listId} aria-activedescendant={show && active >= 0 ? optId(active) : undefined}
           autoComplete="off" value={text} {...inputProps}
           onChange={(e) => { setEdited(true); onText(e.target.value); setOpen(true); }}
-          onFocus={() => { setEdited(false); setOpen(true); }} onClick={() => setOpen(true)} onKeyDown={onKeyDown} />
+          onFocus={() => setEdited(false)} onClick={() => setOpen(true)} onKeyDown={onKeyDown} />
       </div>
       {show && createPortal(
         <div ref={list} id={listId} role="listbox" aria-label={listLabel} className="combo__list"

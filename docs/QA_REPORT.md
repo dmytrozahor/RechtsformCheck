@@ -174,3 +174,28 @@ Properties (tests/independent/v4-endwealth.test.ts, 8 tests) and findings:
 Engine vs oracle (tests/differential/endwealth-vs-oracle.test.ts): `gmbhWealth` keep, distribute and sahz match the oracle within 1 EUR in 288 scenarios (founders 1-2, profit 60k/200k/400k, H 2/5/10, four return combinations, Hebesatz 200/450, single/joint). During the run an earlier build gave BUG-4: the Schütt-aus-Hol-zurück final-distribution tax granted the Sparer-Pauschbetrag a second time in the last year (sahz wealth too high by up to 264 EUR per founder; 216 of 288 scenarios affected). Fixed in the 04:32 build; the test remains as regression.
 
 Not covered yet: `par34aWealth` (engine uses the form's marginal tax rate for returns inside the business; no independent oracle statement yet) and the UI card for Finanzierung & Gewinnverwendung.
+
+## 16. Round 5: i18n, Combobox, §9.9 Calm UI (preview 19:38)
+
+Run: engine/oracle suites 178 tests, 178 pass; usability `node tests/usability/tasks.test.mjs` 11/11 pass (T1-T6, T7 x3 locales, T8, T9). The script now sets `locale: 'de-DE'` explicitly (T7 also sets `#lang=de|en|uk` and the matching browser locale) and takes an optional path or URL argument (CI can pass the built site). `tests/smoke/site-smoke.mjs` needs a URL argument (it was not run against the file preview).
+
+| Task | Result | Interactions / measured |
+|---|---|---|
+| T1 freelancer 70.000 EUR answer | PASS | 2 |
+| T2 apply the single Tipp | PASS | 1 click (scenario 120.000 EUR; see F-C2) |
+| T3 Langfristig Barwert | PASS | 2 (horizon tabs only in Detail: Detail, Langfristig) |
+| T4 copy summary via Teilen | PASS | 2 (open menu, choose item); clipboard has disclaimer, profit, result, assumptions |
+| T5 390 px keyboard only | PASS | 70 key presses: T1 14, T2 7, T3 20, T4 29 |
+| T6 answer at 390 px / Lernmodus KaTeX | PASS | answer y=534 of 844; 0 KaTeX errors |
+| T7 §9.9 hard limits, 1366x768, de / en / uk | PASS x3 | tooltips 0 (<=1), badges 0, `<details>` 0, buttons 3 (<=6), words 27 / 39 / 33 (<=120), lowest content y=359 px (<=768) |
+| T8 brand link from Detail returns to Einfach, inputs kept | PASS | profit "123.000" kept, horizon tabs gone |
+| T9 combobox: "schoen", Down, Enter -> Bad Schönborn / 360 %; "b" lists Bad Schönborn and Baden-Baden but not Mindesthebesatz; Esc closes; Down reopens | PASS | |
+
+T7 measures the whole page minus header, footer and the closed Teilen menu (the main element only wraps the answer in the new layout). An earlier build (17:32, pre-§9.9) failed T7 by design (32 tooltips, 29 badges, 6 `<details>`, 132-182 words); an intermediate build (19:35) had the Tipp shown by default.
+
+Findings (all UX, none blocking):
+- F-C1 (low-medium): tabbing from "Gewinn" lands on the Gemeinde combobox, whose list opens on focus and covers Gründer:innen and Tätigkeit. A mouse user who clicks into that area right after typing the profit would pick a municipality by accident (Playwright's click was blocked by the list). Suggest opening the list only on typing/ArrowDown/click.
+- F-C2 (medium): the only Tipp shown in Einfach for profits from about 120.000 EUR is "Gewinne in der GmbH belassen spart bis zu 3.705 EUR" (a Stundung: personal tax is only deferred). Applying it flips the answer from "Einzelunternehmen ist am günstigsten: 6.586 EUR weniger" to "GmbH / UG ist am günstigsten: 3.705 EUR weniger Steuern pro Jahr", with no deferral label in Einfach and no visible "Zurücksetzen" afterwards. This is arithmetically right for this year but misleading for a novice; suggest showing the type (Stundung) in the Tipp line, keeping the recommendation tied to dauerhaft effects, or at least showing an undo control in Einfach.
+- F-C3 (info): the default 80.000 EUR scenario now has no Tipp (the Standort lever, risk "hoch", is no longer promoted). Consistent with SPEC §9.9 ("if none, show nothing").
+- F-C4 (info): keyboard-only T4 needs 29 presses at 390 px because the Teilen button is before the inputs in tab order only after scrolling resets; the menu itself is good (focus lands on the first item). A keyboard user who has just applied the Tipp needs ~10 Tab presses to return to the header.
+- Console: no errors other than blocked network (KaTeX CDN) in the sandbox.

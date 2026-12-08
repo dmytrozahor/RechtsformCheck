@@ -11,7 +11,7 @@ export function Rich({ text }: { text: string }) {
 }
 
 /** Einfach answer: at most two short lines. */
-export function CalmAnswer({ comparison, be }: { comparison: Comparison; be: BreakEvenResult }) {
+export function CalmAnswer({ comparison, be, onReset }: { comparison: Comparison; be: BreakEvenResult; onReset?: () => void }) {
   const t = useT();
   const FL = useLabels().form;
   const { eligible, results, cheapest } = comparison;
@@ -30,6 +30,7 @@ export function CalmAnswer({ comparison, be }: { comparison: Comparison; be: Bre
         {tie ? t('calm.a1_tie', { form: FL[cheapest], other: FL[other] }) : <Rich text={t('calm.a1', { form: FL[cheapest], amount: formatEur(diff), other: FL[other] })} />}
       </p>
       {line2 && <p className="answer__sub">{line2}</p>}
+      {onReset && <p className="answer__sub"><button type="button" className="btn btn--link" onClick={onReset}>{t('ms.reset')}</button></p>}
     </section>
   );
 }
@@ -58,7 +59,7 @@ export function TipCard({ ranked, applied, onApply, onUnapply, onMore }: {
   onApply: (a: AppliedMeasure) => void; onUnapply: (id: string) => void; onMore: () => void;
 }) {
   const t = useT();
-  const cand = [...ranked.top].filter((r) => (r.m.changes || r.m.deltas) && r.m.risk !== 'hoch' && r.vsRecommended > 0.5 && !applied.some((a) => a.id === r.m.id)).sort((a, b) => b.vsRecommended - a.vsRecommended)[0];
+  const cand = [...ranked.top].filter((r) => (r.m.changes || r.m.deltas) && r.m.risk !== 'hoch' && r.m.type === 'dauerhaft' && r.vsRecommended > 0.5 && !applied.some((a) => a.id === r.m.id)).sort((a, b) => b.vsRecommended - a.vsRecommended)[0];
   if (!cand && applied.length === 0) return null;
   if (!cand) {
     return (
