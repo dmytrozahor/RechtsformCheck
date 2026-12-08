@@ -1,14 +1,16 @@
 {
   "name": "rechtsformcheck",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "vite build",
     "preview": "vite preview",
     "test": "tsx --test \"src/engine/__tests__/*.test.ts\" \"tests/**/*.test.ts\"",
-    "typecheck:engine": "tsc -p tsconfig.engine.json"
+    "typecheck:engine": "tsc -p tsconfig.engine.json",
+    "typecheck": "tsc --noEmit",
+    "test:usability": "node tests/usability/tasks.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

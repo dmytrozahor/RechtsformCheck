@@ -1,5 +1,8 @@
 # RechtsformCheck
 
+[![CI & GitHub Pages](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) · **Live-Demo:** über GitHub Pages (Link unter „Deployments“ rechts im Repo)
+
+
 **Welche Rechtsform ist für Ihr Unternehmen steuerlich am günstigsten? Einzelunternehmen, Freiberufler, Personengesellschaft oder GmbH/UG im direkten Vergleich, Schritt für Schritt nachvollziehbar.**
 
 <img src="docs/assets/how-it-works.svg" width="100%">

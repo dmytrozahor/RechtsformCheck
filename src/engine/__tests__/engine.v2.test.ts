@@ -181,7 +181,7 @@ describe('§9.5 Projektion', () => {
   });
 });
 
-import katex from '/opt/npm-tools/node_modules/katex/dist/katex.mjs';
+import katex from 'katex';
 it('every Step.tex parses with KaTeX (strict)', () => {
   const variants = [DEFAULT_INPUTS, { ...DEFAULT_INPUTS, founders: 2, profit: 150000 }, { ...DEFAULT_INPUTS, activity: 'freiberuflich' as const }];
   let n = 0;
