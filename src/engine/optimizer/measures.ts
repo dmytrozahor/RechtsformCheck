@@ -4,11 +4,12 @@ import { compareAll as compareAllRaw } from '../rechtsform';
 import { CalculatorRegistry, defaultRegistry } from '../calculators';
 import { eligibleForms } from '../comparison';
 import { project, HORIZON_YEARS } from '../projection';
-import { HEBESATZ_PRESETS } from '../params/hebesatzPresets';
+import { hebesatzPresetsFor } from '../params/hebesatzPresets';
 import { e2 } from '../text';
 import { optimizeSalary } from './salary';
 import type { Inputs, LegalForm, Step } from '../types';
 import type { HorizonEffect, Measure, MeasureContext, MeasureResult, MeasureType, Risk } from './types';
+import { tr, msgFor, getLang } from '../../i18n';
 
 const BASE_YEAR = 2026;
 const singles = new Map<LegalForm, CalculatorRegistry>();
@@ -40,9 +41,9 @@ export function effects(mc: MeasureContext, base: Scenario, mod: Scenario, form:
 
 function chain(before: number, after: number, labelBefore: string, labelAfter: string): Step[] {
   return new StepTrail()
-    .add(labelBefore, before, 'Summe der Einzelsteuern', 'Steuern der betrachteten Rechtsform in diesem Jahr vor der Maßnahme.')
-    .add(labelAfter, after, 'Summe der Einzelsteuern', 'Steuern nach der Maßnahme.')
-    .add('Steuerersparnis dieses Jahr', before - after, '', 'Positiv bedeutet weniger Steuern.',
+    .add(labelBefore, before, tr('eu.summe_der_einzelsteuern'), tr('ms.steuern_der_betrachteten_rechtsform_in'))
+    .add(labelAfter, after, tr('eu.summe_der_einzelsteuern'), tr('ms.steuern_nach_der_massnahme'))
+    .add(tr('ms.steuerersparnis_dieses_jahr'), before - after, '', tr('ms.positiv_bedeutet_weniger_steuern'),
       { expr: sub(num(before, labelBefore, 'calculated'), num(after, labelAfter, 'calculated')) })
     .build();
 }
@@ -54,7 +55,7 @@ export function build(
   const eff = effects(mc, base, mod, form);
   const before = totalNow(mc, base, form);
   const after = totalNow(mc, mod, form);
-  return { ...m, warnings: m.warnings ?? [], effect: eff.short, effects: eff, steps: chain(before, after, 'Steuern ohne Maßnahme', 'Steuern mit Maßnahme'), form };
+  return { ...m, warnings: m.warnings ?? [], effect: eff.short, effects: eff, steps: chain(before, after, tr('ms.steuern_ohne_massnahme'), tr('ms.steuern_mit_massnahme')), form };
 }
 
 /* 1. GF-Gehalt vs. Ausschüttung */
@@ -72,19 +73,19 @@ export class SalarySplitMeasure implements Measure {
     const over = best * N > share.value * i.profit + 1e-9;
     const vga = best > 150000 || over;
     const warnings: string[] = [];
-    if (vga) warnings.push('Angemessenheit und verdeckte Gewinnausschüttung prüfen (§8 Abs. 3 S. 2 KStG). Sozialversicherung bei nicht beherrschenden Geschäftsführer:innen ist nicht berücksichtigt.');
+    if (vga) warnings.push(tr('ms.angemessenheit_und_verdeckte_gewinnausschuettung_pruefen'));
     let unboundedHint: string | undefined;
     if (limit === 'faustregel' && i.salaryCap <= 0) {
       const u = optimizeSalary(i, mc.params, mc.ctx, true, 'none');
       const tb = evalForm({ ...i, gfSalary: best }, mc, 'GMBH').totalTax;
-      if (tb - u.total > 0.5) unboundedHint = `Ohne Begrenzung wäre das Gehalt ${e2(u.salary)} je Gründer:in und die Steuer ${e2(tb - u.total)} niedriger – das Risiko einer verdeckten Gewinnausschüttung wäre aber hoch.`;
+      if (tb - u.total > 0.5) unboundedHint = tr('ms.ohne_begrenzung_waere_das_gehalt', { salary: e2(u.salary), total: e2(tb - u.total) });
     }
     const mod = { ...i, gfSalary: best };
     return build({
-      id: this.id, title: 'Optimales Geschäftsführergehalt', type: 'dauerhaft', legalBasis: '§19 EStG, §4 Abs. 4 EStG, §8 Abs. 3 KStG',
-      conditions: [limit === 'faustregel' ? `${share.label}. Annahme: Gehälter insgesamt höchstens ${Math.round(share.value * 100)} % des Gewinns vor Geschäftsführerbezügen und Steuern.` : 'Ohne Begrenzung: Das Gehalt darf bis zum vollen Gewinn steigen – das ist steuerlich meist nicht anerkannt.', 'Das Gehalt muss angemessen sein (Fremdvergleich).', 'Sozialversicherung bei nicht beherrschenden Gesellschafter-Geschäftsführer:innen ist nicht modelliert.', 'Schriftlicher Anstellungsvertrag.'],
+      id: this.id, title: tr('ms.optimales_geschaeftsfuehrergehalt'), type: 'dauerhaft', legalBasis: '§19 EStG, §4 Abs. 4 EStG, §8 Abs. 3 KStG',
+      conditions: [limit === 'faustregel' ? tr('ms.annahme_gehaelter_insgesamt_hoechstens_des', { label: tr('par.faustregel_keine_feste_grenze_einzelfall'), value: Math.round(share.value * 100) }) : tr('ms.ohne_begrenzung_das_gehalt_darf'), tr('ms.das_gehalt_muss_angemessen_sein'), tr('ms.sozialversicherung_bei_nicht_beherrschenden_gesellschafter'), tr('ms.schriftlicher_anstellungsvertrag')],
       risk: over ? 'hoch' : vga ? 'mittel' : 'niedrig',
-      summary: `Gehalt ${e2(best)} je Gründer:in statt ${e2(i.gfSalary)} senkt die Steuer der GmbH-Gruppe.${limit === 'faustregel' && i.salaryCap <= 0 ? ` ${share.label}.` : ''}`,
+      summary: tr('ms.gehalt_je_gruender_in_statt', { best: e2(best), gfSalary: e2(i.gfSalary), label: limit === 'faustregel' && i.salaryCap <= 0 ? ` ${tr('par.faustregel_keine_feste_grenze_einzelfall')}.` : '' }),
       warnings, changes: { gfSalary: best }, unboundedHint,
     }, mc, { inputs: i }, { inputs: mod }, 'GMBH');
   }
@@ -103,12 +104,12 @@ export class DividendMethodMeasure implements Measure {
     const mod = { ...i, dividendMethod: i.dividendMethod === 'auto' ? 'auto' as const : better };
     const already = i.dividendMethod === 'auto';
     return build({
-      id: this.id, title: 'Teileinkünfteverfahren statt Abgeltungsteuer', type: 'dauerhaft', legalBasis: '§32d Abs. 2 Nr. 3 EStG, §3 Nr. 40 EStG',
-      conditions: ['Beteiligung von mindestens 25 % oder mindestens 1 % bei beruflicher Tätigkeit für die GmbH.', 'Antrag in der Steuererklärung.'],
+      id: this.id, title: tr('ms.teileinkuenfteverfahren_statt_abgeltungsteuer'), type: 'dauerhaft', legalBasis: '§32d Abs. 2 Nr. 3 EStG, §3 Nr. 40 EStG',
+      conditions: [tr('ms.beteiligung_von_mindestens_25_oder'), tr('ms.antrag_in_der_steuererklaerung')],
       risk: 'niedrig',
       summary: already
-        ? `Bei „Automatisch“ wird bereits die günstigere Methode genutzt${diff > 0.5 ? `; das Teileinkünfteverfahren spart ${e2(diff)} gegenüber der Abgeltungsteuer (Antrag nötig).` : '.'}`
-        : better === 'teileinkuenfte' ? `Mit Antrag wird nur 60 % der Dividende besteuert (${e2(diff)} weniger als Abgeltungsteuer).` : 'Die Abgeltungsteuer ist bei Ihren Annahmen günstiger.',
+        ? tr('ms.bei_automatisch_wird_bereits_die', { diff: diff > 0.5 ? tr('ms.das_teileinkuenfteverfahren_spart_gegenueber_der', { diff: e2(diff) }) : '.' })
+        : better === 'teileinkuenfte' ? tr('ms.mit_antrag_wird_nur_60', { diff: e2(diff) }) : tr('ms.die_abgeltungsteuer_ist_bei_ihren'),
       changes: !already && better !== i.dividendMethod ? { dividendMethod: better } : undefined,
     }, mc, { inputs: i }, { inputs: mod }, 'GMBH');
   }
@@ -121,9 +122,9 @@ export class ThesaurierungMeasure implements Measure {
   evaluate(i: Inputs, mc: MeasureContext): MeasureResult {
     const mod = { ...i, payoutRatio: 0 };
     return build({
-      id: this.id, title: 'Gewinne in der GmbH belassen', type: 'Stundung', legalBasis: '§20 Abs. 1 Nr. 1 EStG (Besteuerung erst bei Ausschüttung)',
-      conditions: ['Das Geld wird privat nicht gebraucht.', 'Die Steuer auf der Gesellschafterebene fällt erst bei einer späteren Ausschüttung an.'],
-      risk: 'niedrig', npvLabel: 'Zinsvorteil', summary: 'Weniger Steuer in diesem Jahr; die Steuer auf der Gesellschafterebene wird nur aufgeschoben.',
+      id: this.id, title: tr('ms.gewinne_in_der_gmbh_belassen'), type: 'Stundung', legalBasis: tr('ms.lb_thesaurierung'),
+      conditions: [tr('ms.das_geld_wird_privat_nicht'), tr('ms.die_steuer_auf_der_gesellschafterebene')],
+      risk: 'niedrig', npvLabel: tr('ms.zinsvorteil'), summary: tr('ms.weniger_steuer_in_diesem_jahr'),
       changes: { payoutRatio: 0 },
     }, mc, { inputs: i }, { inputs: mod }, 'GMBH');
   }
@@ -142,17 +143,17 @@ export class IabMeasure implements Measure {
     const x = ok ? iab : 0;
     const inv = Math.max(BASE_YEAR + 1, Math.floor(i.investmentYear));
     const deltas = { [BASE_YEAR]: -x, [inv]: x };
-    const warnings = ok ? [] : [`Die Gewinngrenze von ${e2(mc.params.iab.gewinngrenze)} (§7g Abs. 1 Nr. 1 EStG) ist überschritten – kein Investitionsabzugsbetrag.`];
+    const warnings = ok ? [] : [tr('ms.die_gewinngrenze_von_7g_abs', { gewinngrenze: e2(mc.params.iab.gewinngrenze) })];
     const r = build({
-      id: this.id, title: 'Investitionsabzugsbetrag (§7g)', type: 'Stundung', legalBasis: '§7g EStG',
-      conditions: ['Gewinn ohne IAB höchstens 200.000 €.', 'Investition in bewegliche, abnutzbare Wirtschaftsgüter innerhalb von 3 Jahren; überwiegend betrieblich genutzt.', 'Rückgängig machen, wenn nicht investiert wird (Zinsen).'],
-      risk: 'niedrig', npvLabel: 'Zinsvorteil', warnings,
-      summary: `${e2(x)} (50 % der geplanten Investition, max. 200.000 €) mindern den Gewinn 2026 und werden im Investitionsjahr zugerechnet.`,
+      id: this.id, title: tr('ms.investitionsabzugsbetrag_7g'), type: 'Stundung', legalBasis: '§7g EStG',
+      conditions: [tr('ms.gewinn_ohne_iab_hoechstens_200'), tr('ms.investition_in_bewegliche_abnutzbare_wirtschaftsgueter'), tr('ms.rueckgaengig_machen_wenn_nicht_investiert')],
+      risk: 'niedrig', npvLabel: tr('ms.zinsvorteil'), warnings,
+      summary: tr('ms.50_der_geplanten_investition_max', { x: e2(x) }),
       deltas: ok ? deltas : undefined,
     }, mc, { inputs: i }, { inputs: i, deltas }, mc.focus);
     r.steps = new StepTrail()
-      .add('Geplante Investition', i.plannedInvestment, '§7g Abs. 1 EStG', 'Bewegliche Wirtschaftsgüter der nächsten drei Jahre.', { provenance: 'user' })
-      .add('Investitionsabzugsbetrag', iab, '§7g Abs. 1 EStG', '50 % der Anschaffungskosten, höchstens 200.000 €.', { expr: emin(mul(num(mc.params.iab.rate, 'Satz', 'law', { lawRef: '§7g EStG', fmt: 'pct' }), num(i.plannedInvestment, 'Investition', 'user')), num(mc.params.iab.max, 'Höchstbetrag', 'law', { lawRef: '§7g EStG' })) })
+      .add(tr('ms.geplante_investition'), i.plannedInvestment, '§7g Abs. 1 EStG', tr('ms.bewegliche_wirtschaftsgueter_der_naechsten_drei'), { provenance: 'user' })
+      .add(tr('ms.investitionsabzugsbetrag'), iab, '§7g Abs. 1 EStG', tr('ms.50_der_anschaffungskosten_hoechstens_200'), { expr: emin(mul(num(mc.params.iab.rate, tr('eu.satz'), 'law', { lawRef: '§7g EStG', fmt: 'pct' }), num(i.plannedInvestment, tr('ms.investition'), 'user')), num(mc.params.iab.max, tr('ms.hoechstbetrag'), 'law', { lawRef: '§7g EStG' })) })
       .build().concat(r.steps);
     return r;
   }
@@ -173,9 +174,9 @@ export class DegressiveAfaMeasure implements Measure {
     const deltas: Record<number, number> = { [BASE_YEAR]: -d };
     for (let k = 1; k < nd; k++) deltas[BASE_YEAR + k] = d / (nd - 1);
     return build({
-      id: this.id, title: 'Degressive AfA (30 %)', type: 'Stundung', legalBasis: '§7 Abs. 2 EStG (Anschaffung 1.7.2025–31.12.2027)',
-      conditions: ['Bewegliche Wirtschaftsgüter des Anlagevermögens, angeschafft zwischen 1.7.2025 und 31.12.2027.', 'Höchstens 30 % und höchstens das Dreifache der linearen AfA.', 'Spätere Wechsel zur linearen AfA möglich.'],
-      risk: 'niedrig', npvLabel: 'Zinsvorteil', summary: `Im ersten Jahr ${e2(d)} mehr Abschreibung als linear; die Differenz kehrt sich über die Nutzungsdauer um.`,
+      id: this.id, title: tr('ms.degressive_afa_30'), type: 'Stundung', legalBasis: tr('ms.lb_afa'),
+      conditions: [tr('ms.bewegliche_wirtschaftsgueter_des_anlagevermoegens_angeschafft'), tr('ms.hoechstens_30_und_hoechstens_das'), tr('ms.spaetere_wechsel_zur_linearen_afa')],
+      risk: 'niedrig', npvLabel: tr('ms.zinsvorteil'), summary: tr('ms.im_ersten_jahr_mehr_abschreibung', { d: e2(d) }),
       deltas,
     }, mc, { inputs: i }, { inputs: i, deltas }, mc.focus);
   }
@@ -187,17 +188,17 @@ export class StandortMeasure implements Measure {
   applies(i: Inputs) { return i.profit > 0; }
   evaluate(i: Inputs, mc: MeasureContext): MeasureResult {
     const f = mc.focus;
-    let best = { value: i.hebesatz, label: 'aktueller Standort' };
+    let best = { value: i.hebesatz, label: tr('ms.aktueller_standort') };
     let bestT = evalForm(i, mc, f).totalTax;
-    for (const p of HEBESATZ_PRESETS) {
+    for (const p of hebesatzPresetsFor(msgFor(getLang()))) {
       const t = evalForm({ ...i, hebesatz: p.value }, mc, f).totalTax;
       if (t < bestT - 1e-9) { bestT = t; best = { value: p.value, label: p.label }; }
     }
     return build({
-      id: this.id, title: `Standort: Hebesatz ${best.value} % (${best.label})`, type: 'dauerhaft', legalBasis: '§16 GewStG, §10 AO (Geschäftsleitung)',
-      conditions: ['Tatsächliche Geschäftsleitung und Betriebsstätte am Standort nötig; keine Briefkastenfirma.', 'Mindesthebesatz 200 %.'],
-      risk: 'hoch', summary: 'Nur zur Information: Der Hebesatz der Gemeinde bestimmt die Gewerbesteuer.',
-      warnings: ['Ein Standortwechsel ist nur mit echter Verlagerung der Geschäftsleitung zulässig.'],
+      id: this.id, title: tr('ms.standort_hebesatz', { value: best.value, label: best.label }), type: 'dauerhaft', legalBasis: tr('ms.lb_standort'),
+      conditions: [tr('ms.tatsaechliche_geschaeftsleitung_und_betriebsstaette_am'), tr('ms.mindesthebesatz_200')],
+      risk: 'hoch', summary: tr('ms.nur_zur_information_der_hebesatz'),
+      warnings: [tr('ms.ein_standortwechsel_ist_nur_mit')],
       changes: best.value !== i.hebesatz ? { hebesatz: best.value } : undefined,
     }, mc, { inputs: i }, { inputs: { ...i, hebesatz: best.value } }, f);
   }
@@ -226,11 +227,11 @@ export class RechtsformMeasure implements Measure {
       })(),
     };
     return {
-      id: this.id, title: best === cur ? 'Rechtsform bleibt günstigste' : `Wechsel zu ${best === 'GMBH' ? 'GmbH / UG' : best === 'PERSG' ? 'Personengesellschaft' : 'Einzelunternehmen'}`,
-      type: 'dauerhaft', effect: eff.short, effects: eff, legalBasis: '§§ 1 KStG, 15 EStG; Umwandlung §§ 20, 24 UmwStG',
-      conditions: ['Ein Wechsel verursacht Kosten (Gründung, Buchführung, Bilanzierung).', 'Steuerneutrale Umwandlung nur unter den Voraussetzungen des UmwStG.', 'Haftung und Nachfolge mitbedenken.'],
-      risk: 'mittel', warnings: [], summary: `Unterschied der Jahressteuer zwischen ${cur} und ${best}.`,
-      steps: chain(res[cur].totalTax, res[best].totalTax, 'Steuern aktuelle Form', 'Steuern günstigste Form'),
+      id: this.id, title: best === cur ? tr('ms.rechtsform_bleibt_guenstigste') : tr('ms.wechsel_zu', { PERSG: best === 'GMBH' ? tr('gm.gmbh_ug') : best === 'PERSG' ? tr('pg.personengesellschaft') : tr('ms.einzelunternehmen') }),
+      type: 'dauerhaft', effect: eff.short, effects: eff, legalBasis: tr('ms.lb_wechsel'),
+      conditions: [tr('ms.ein_wechsel_verursacht_kosten_gruendung'), tr('ms.steuerneutrale_umwandlung_nur_unter_den'), tr('ms.haftung_und_nachfolge_mitbedenken')],
+      risk: 'mittel', warnings: [], summary: tr('ms.unterschied_der_jahressteuer_zwischen_und', { cur: cur, best: best }),
+      steps: chain(res[cur].totalTax, res[best].totalTax, tr('ms.steuern_aktuelle_form'), tr('ms.steuern_guenstigste_form')),
       changes: best !== cur ? { currentForm: best } : undefined, form: best,
     };
   }

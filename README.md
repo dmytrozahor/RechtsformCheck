@@ -54,6 +54,14 @@
 
 <img src="docs/assets/legal-sparen.svg" width="100%">
 
+## Sprachen / Languages / Мови
+
+Die Oberfläche und alle Erklärungen gibt es auf **Deutsch**, **English** und **Українська** – umschaltbar oben rechts (DE · EN · UA) oder per Link: [`#en`](https://dmytrozahor.github.io/RechtsformCheck/#en) · [`#uk`](https://dmytrozahor.github.io/RechtsformCheck/#uk). Deutsche Fachbegriffe und §-Verweise bleiben in Klammern erhalten.
+
+**English:** RechtsformCheck compares the 2026 German income-tax burden of a sole proprietorship, partnership and GmbH/UG, shows legal ways to pay less tax (marked *permanent* or *deferral*), financing and profit-retention effects over 1, 5 and 10 years, and explains every number step by step with § references. Based on German tax law 2026 – not tax advice. [Open the app in English](https://dmytrozahor.github.io/RechtsformCheck/#en).
+
+<img src="docs/assets/screenshots/einfach-1366-en.png" width="49%" alt="English UI"> <img src="docs/assets/screenshots/einfach-1366-uk.png" width="49%" alt="Українська версія">
+
 ## Für wen
 
 <img src="docs/assets/who-is-it-for.svg" width="100%">

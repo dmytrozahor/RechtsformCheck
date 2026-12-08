@@ -3,6 +3,7 @@ import { defaultRegistry, EinzelunternehmenCalculator, FreiberuflerCalculator, G
 import type { CalculatorRegistry } from './calculators';
 import { LEGAL_FORMS } from './types';
 import type { CalcContext, Inputs, LegalForm, Result, TaxParams } from './types';
+import { withLang } from '../i18n';
 
 export { sanitize } from './calculators/common';
 
@@ -13,9 +14,11 @@ export function compareAll(
   ctx?: CalcContext,
   registry: CalculatorRegistry = defaultRegistry,
 ): Record<LegalForm, Result> {
-  const out = {} as Record<LegalForm, Result>;
-  for (const c of registry.all()) out[c.id] = c.calculate(inputs, params, ctx);
-  return out;
+  return withLang(ctx?.msg?.lang, () => {
+    const out = {} as Record<LegalForm, Result>;
+    for (const c of registry.all()) out[c.id] = c.calculate(inputs, params, ctx);
+    return out;
+  });
 }
 
 const one = (c: { calculate: (i: Inputs, p: TaxParams, x?: CalcContext) => Result }) =>

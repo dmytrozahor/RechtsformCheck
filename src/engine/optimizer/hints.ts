@@ -1,15 +1,18 @@
+import { deMsg } from '../../i18n';
+import type { Msg } from '../../i18n';
 import type { HintMeasure } from './types';
 
 /** Hint-only measures: no number, checklist with § and conditions. */
-export const HINT_MEASURES: HintMeasure[] = [
-  { id: 'par34a', title: 'Thesaurierungsbegünstigung (§34a EStG)', legalBasis: '§34a EStG',
-    checklist: ['Nur für nicht entnommene Gewinne von Einzel- und Mitunternehmern (Antrag).', 'Begünstigter Satz 28,25 % zuzüglich Soli; Nachversteuerung 25 % bei Entnahme.', 'Berechnung ist für Phase 2 vorgesehen.'] },
-  { id: 'holding', title: 'Holding-Struktur (§8b KStG)', legalBasis: '§8b KStG, §9 Nr. 2a GewStG',
-    checklist: ['Dividenden von Kapitalgesellschaften sind bei der empfangenden Körperschaft zu 95 % steuerfrei (Beteiligung ab 10 %).', 'Gewerbesteuerliches Schachtelprivileg ab 15 % Beteiligung.', 'Lohnt vor allem bei Reinvestition der Gewinne; Gründungs- und Verwaltungskosten beachten.'] },
-  { id: 'abfaerbung', title: 'Abfärbung vermeiden (§15 Abs. 3 Nr. 1 EStG)', legalBasis: '§15 Abs. 3 Nr. 1 EStG',
-    checklist: ['Eine gewerbliche Nebentätigkeit macht bei Personengesellschaften alle Einkünfte gewerblich.', 'BFH-Bagatellgrenze: höchstens 3 % des Umsatzes und 24.500 €.', 'Gewerbliche Tätigkeit ggf. in eine eigene Gesellschaft auslagern.'] },
-  { id: 'splitting', title: 'Zusammenveranlagung bei Ehe (§26b EStG)', legalBasis: '§26b, §32a Abs. 5 EStG',
-    checklist: ['Splittingtarif halbiert die Progression bei ungleich verteilten Einkünften.', 'Im Rechner über „Veranlagung“ wählbar.'] },
-  { id: 'vorsorge', title: 'Sonderausgaben und Altersvorsorge', legalBasis: '§10 EStG',
-    checklist: ['Beiträge zur Basisrente und weitere Vorsorgeaufwendungen mindern das zu versteuernde Einkommen.', 'Im Rechner über das Feld „Abzüge“ abbildbar.'] },
+export const hintMeasuresFor = (tr: Msg): HintMeasure[] => [
+  { id: 'par34a', title: tr('hint.thesaurierungsbeguenstigung_34a_estg'), legalBasis: '§34a EStG',
+    checklist: [tr('hint.nur_fuer_nicht_entnommene_gewinne'), tr('hint.beguenstigter_satz_28_25_zuzueglich'), tr('hint.berechnung_ist_fuer_phase_2')] },
+  { id: 'holding', title: tr('hint.holding_struktur_8b_kstg'), legalBasis: '§8b KStG, §9 Nr. 2a GewStG',
+    checklist: [tr('hint.dividenden_von_kapitalgesellschaften_sind_bei'), tr('hint.gewerbesteuerliches_schachtelprivileg_ab_15_beteiligung'), tr('hint.lohnt_vor_allem_bei_reinvestition')] },
+  { id: 'abfaerbung', title: tr('hint.abfaerbung_vermeiden_15_abs_3'), legalBasis: '§15 Abs. 3 Nr. 1 EStG',
+    checklist: [tr('hint.eine_gewerbliche_nebentaetigkeit_macht_bei'), tr('hint.bfh_bagatellgrenze_hoechstens_3_des'), tr('hint.gewerbliche_taetigkeit_ggf_in_eine')] },
+  { id: 'splitting', title: tr('hint.zusammenveranlagung_bei_ehe_26b_estg'), legalBasis: '§26b, §32a Abs. 5 EStG',
+    checklist: [tr('hint.splittingtarif_halbiert_die_progression_bei'), tr('hint.im_rechner_ueber_veranlagung_waehlbar')] },
+  { id: 'vorsorge', title: tr('hint.sonderausgaben_und_altersvorsorge'), legalBasis: '§10 EStG',
+    checklist: [tr('hint.beitraege_zur_basisrente_und_weitere'), tr('hint.im_rechner_ueber_das_feld')] },
 ];
+export const HINT_MEASURES = hintMeasuresFor(deMsg);

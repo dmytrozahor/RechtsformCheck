@@ -355,3 +355,15 @@ The prototype must be usable by a real founder/business owner in under 2 minutes
 9. **Performance & access:** recompute < 50 ms on input (debounce typing 150 ms), works offline, keyboard-only and screen-reader friendly, 390 px first-class.
 
 Acceptance (Tester, Playwright task tests on the preview): T1 a freelancer finds "Einzelunternehmen oder GmbH?" for 70 000 € in ≤ 3 interactions; T2 applies the top saving measure in ≤ 2 clicks and sees the new total; T3 switches to Langfristig and reads the Barwert per form; T4 copies the summary; T5 completes all of the above at 390 px width with keyboard only. Report interactions count per task.
+
+## 9.8 Internationalisation: Deutsch · English · Українська
+
+- Languages: `de` (default, source language), `en`, `uk`. Switcher in the header (compact segmented "DE · EN · UA", with `aria-label`), choice stored in localStorage (try/catch) and in the URL hash `#en` / `#uk` for sharable links; `<html lang>` updated. Initial language: hash → stored → `navigator.language` (uk*/en*) → de.
+- No i18n library: `src/i18n/` with typed dictionaries `de.ts` (source of truth, `as const`), `en.ts`, `uk.ts` typed `Messages` so a missing key is a compile error; `t(key, params)` with `{name}` interpolation and a tiny plural helper (uk needs one/few/many via `Intl.PluralRules`).
+- **Engine texts too** (Dependency Inversion): every human-readable string the engine produces (Step labels, explanations, formula operand labels → therefore `formula` and `tex`, measure names/summaries/conditions/warnings, answer sentence, glossary, row notes, hints, assumptions, Steuerberater questions) comes from an injected `EngineMessages` (in `CalcContext` / params-free) with German as default, so all existing tests stay unchanged and deterministic.
+- German legal terms: in en/uk keep the German term in parentheses on first appearance per card/tooltip, e.g. "Trade tax (Gewerbesteuer)", "Податок на прибуток підприємств (Körperschaftsteuer)"; § references and law names stay German. Legal forms: "Sole proprietorship (Einzelunternehmen)", "GmbH / UG" unchanged.
+- Number/currency format per locale: de → `de-DE`, en → `en-GB` (€ prefix, comma thousands), uk → `uk-UA`; always EUR. KaTeX: decimal separator per locale.
+- Disclaimer per language; en/uk add: "Based on German tax law 2026. Not tax advice."
+- Copy-summary and "Für Steuerberater:in" print view follow the UI language, but the adviser view offers a "Deutsch drucken" toggle (German advisers).
+- Ukrainian: natural, professional Ukrainian (not Russian calques), tax terms as used by Ukrainian speakers in Germany; mark for native review in docs.
+- Acceptance: key-parity test (all three dictionaries have identical key sets, no empty strings, all `{params}` placeholders identical); engine test that `compareAll` with en/uk messages yields the same amounts as de; smoke test renders each language; screenshot per language; README gains "Sprachen / Languages" and an English short version.

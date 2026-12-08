@@ -1,6 +1,8 @@
 import { TaxParamsProvider } from './params';
 import { compareAll, cheapestForm } from './rechtsform';
 import type { CalcContext, Inputs, LegalForm, Result, TaxParams } from './types';
+import { tr } from '../i18n';
+import { withLang } from '../i18n';
 
 export interface Eligibility { forms: LegalForm[]; notices: string[] }
 
@@ -10,10 +12,10 @@ export function eligibleForms(i: Pick<Inputs, 'founders' | 'activity'>): Eligibi
   if (n === 1) {
     return {
       forms: [i.activity === 'freiberuflich' ? 'EU_FREIBERUF' : 'EU_GEWERBE', 'GMBH'],
-      notices: ['Personengesellschaft erst ab 2 Gesellschafter:innen – Gründerzahl erhöhen.'],
+      notices: [tr('cmp.personengesellschaft_erst_ab_2_gesellschafter')],
     };
   }
-  return { forms: ['PERSG', 'GMBH'], notices: ['Einzelunternehmen nur bei 1 Gründer:in.'] };
+  return { forms: ['PERSG', 'GMBH'], notices: [tr('cmp.einzelunternehmen_nur_bei_1_gruender')] };
 }
 
 export interface Comparison {
@@ -24,7 +26,9 @@ export interface Comparison {
 }
 
 export function analyze(inputs: Inputs, params: TaxParams = TaxParamsProvider.default(), ctx?: CalcContext): Comparison {
-  const results = compareAll(inputs, params, ctx);
-  const e = eligibleForms(inputs);
-  return { results, eligible: e.forms, notices: e.notices, cheapest: cheapestForm(results, e.forms) };
+  return withLang(ctx?.msg?.lang, () => {
+    const results = compareAll(inputs, params, ctx);
+    const e = eligibleForms(inputs);
+    return { results, eligible: e.forms, notices: e.notices, cheapest: cheapestForm(results, e.forms) };
+  });
 }

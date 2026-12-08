@@ -311,3 +311,46 @@ table.results tfoot tr.total th, table.results tfoot tr.total td { font-size: va
 .measures--muted .measure { background: var(--c-bg); border-style: dashed; }
 .side { grid-template-columns: minmax(0, 1fr); }
 .fin__nums dd { text-align: left; }
+
+/* Brand link in the masthead: looks like the heading, visible hover/focus without layout shift */
+.masthead h1 .brand-link { color: inherit; text-decoration: none; border-radius: var(--r-sm, 4px); outline: 2px solid transparent; outline-offset: 2px; }
+.masthead h1 .brand-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.masthead h1 .brand-link:focus-visible { outline-color: var(--c-focus, currentColor); }
+
+/* Combobox (Gemeinde / Hebesatz): popup is portalled to <body>, styled with tokens only */
+.combo { position: relative; }
+.combo__anchor { display: contents; }
+.combo__list { position: fixed; z-index: 40; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box;
+  background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); border-radius: var(--r-md); box-shadow: 0 6px 24px rgba(23, 32, 51, .18), var(--shadow);
+  padding: var(--s-1); font: var(--fs-md)/var(--lh) var(--font); }
+@media (prefers-color-scheme: dark) { .combo__list { box-shadow: 0 6px 24px rgba(0, 0, 0, .55); } }
+.combo__opt { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); align-items: baseline; padding: 6px var(--s-2); border-radius: var(--r-sm); cursor: pointer; min-height: 32px; box-sizing: border-box; }
+.combo__opt.is-active { background: var(--c-accent-soft); box-shadow: inset 3px 0 0 var(--c-accent); }
+.combo__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo__val { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--fw-medium); }
+.combo__meta { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--c-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combo__match { font-weight: var(--fw-bold); color: var(--c-accent); }
+.combo__opt--muted { color: var(--c-text-muted); border-top: 1px solid var(--c-border); border-radius: 0 0 var(--r-sm) var(--r-sm); margin-top: var(--s-1); }
+.combo__opt--custom { color: var(--c-accent); font-weight: var(--fw-medium); border-top: 1px solid var(--c-border); border-radius: 0 0 var(--r-sm) var(--r-sm); margin-top: var(--s-1); }
+.combo__empty { padding: var(--s-2); color: var(--c-text-muted); font-size: var(--fs-sm); }
+@media (pointer: coarse), (max-width: 600px) { .combo__opt { min-height: 44px; align-content: center; } }
+.input-wrap > .combo { flex: 1; min-width: 0; display: flex; }
+.input-wrap > .combo input { flex: 1; }
+
+/* Language switcher DE · EN · UA */
+.masthead__tools .seg.seg--lang, .seg--lang { min-width: 0; width: auto; }
+.seg--lang button { padding: 5px var(--s-2); min-width: 40px; border: 0; background: var(--c-surface); color: var(--c-text); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-medium); cursor: pointer; }
+.seg--lang button + button { border-left: 1px solid var(--c-border); }
+.seg--lang button.seg-on { background: var(--c-accent); color: var(--c-on-accent); }
+.seg--lang button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+@media (max-width: 600px) { .masthead__tools .seg.seg--lang { width: auto; } .seg--lang button { min-height: 36px; } }
+
+/* Longer en/uk labels: chips may wrap inside the ledger instead of overflowing on narrow screens */
+.chip { white-space: normal; max-width: 100%; flex-wrap: wrap; box-sizing: border-box; }
+.chip__value { white-space: nowrap; }
+.ledger__chips, .ledger__detail { min-width: 0; overflow-wrap: anywhere; }
+.input-wrap .combo input.left { text-align: left; }
+@media (max-width: 600px) {
+  .seg { grid-auto-columns: minmax(0, 1fr); }
+  .seg label { padding: 5px 2px; font-size: var(--fs-xs); overflow-wrap: anywhere; hyphens: auto; }
+}

@@ -1,5 +1,6 @@
 import { e2, n0, nx, texNum } from './text';
 import type { TaxParams } from './types';
+import { tr } from '../i18n';
 
 /** §32a Abs. 1 EStG Grundtarif. Input zvE (wird auf volle Euro abgerundet), Output ESt abgerundet. */
 export function estGrund(zvE: number, p: TaxParams): number {
@@ -12,7 +13,7 @@ export function estGrundExplained(zvE: number, p: TaxParams): { est: number; for
     const z = p.est.zones[idx];
     if (x <= z.upTo) {
       let t = 0;
-      let formula = `zvE ${n0(x)} € ≤ Grundfreibetrag ${n0(p.est.grundfreibetrag)} € → 0 €`;
+      let formula = tr('est.zve_grundfreibetrag_0', { x: n0(x), grundfreibetrag: n0(p.est.grundfreibetrag) });
       let sym = '0';
       let val = '0';
       if (z.kind === 'poly') {
@@ -29,7 +30,7 @@ export function estGrundExplained(zvE: number, p: TaxParams): { est: number; for
       }
       const est = Math.max(0, Math.floor(t + 1e-9));
       const tex = `\\begin{aligned}\\mathrm{ESt} &= ${sym} \\\\ &= ${val} \\\\ &= ${texNum(n0(est))}\\,\\text{EUR}\\end{aligned}`;
-      return { est, formula: `${formula}, abgerundet: ${e2(est)}`, zone: idx + 1, tex };
+      return { est, formula: tr('est.abgerundet', { formula: formula, est: e2(est) }), zone: idx + 1, tex };
     }
   }
   return { est: 0, formula: '', zone: p.est.zones.length, tex: '0' };
@@ -48,5 +49,5 @@ export function estTarifExplained(zvE: number, joint: boolean, p: TaxParams): { 
   if (!joint) return estGrundExplained(zvE, p);
   const half = Math.floor(Math.max(0, zvE) / 2);
   const g = estGrundExplained(half, p);
-  return { est: 2 * g.est, zone: g.zone, tex: `\\mathrm{ESt}_{\\text{Splitting}} = 2\\cdot\\mathrm{ESt}\\left(\\tfrac{x}{2}\\right) = 2\\cdot ${texNum(n0(g.est))}\\,\\text{EUR} = ${texNum(n0(2 * g.est))}\\,\\text{EUR}`, formula: `Splitting: 2 × ESt(${n0(half)} €) = 2 × [${g.formula}] = ${e2(2 * g.est)}` };
+  return { est: 2 * g.est, zone: g.zone, tex: `\\mathrm{ESt}_{\\text{Splitting}} = 2\\cdot\\mathrm{ESt}\\left(\\tfrac{x}{2}\\right) = 2\\cdot ${texNum(n0(g.est))}\\,\\text{EUR} = ${texNum(n0(2 * g.est))}\\,\\text{EUR}`, formula: tr('est.splitting_2_est_2', { half: n0(half), formula: g.formula, est: e2(2 * g.est) }) };
 }

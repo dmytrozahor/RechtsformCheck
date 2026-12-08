@@ -1,5 +1,6 @@
 import { e2, n0, nx, pc, texNum, texText } from './text';
 import type { Expr, ExprOp, Fmt, Operand, Provenance } from './types';
+import { tr } from '../i18n';
 
 export const num = (value: number, label: string | undefined, provenance: Provenance = 'calculated', o: { lawRef?: string; fmt?: Fmt } = {}): Expr =>
   ({ t: 'num', value, label, provenance, lawRef: o.lawRef, fmt: o.fmt ?? 'eur' });
@@ -49,8 +50,8 @@ export function toText(e: Expr, parent = 0): string {
   const args = e.args.map((a) => toText(a, PREC[e.op] ?? 0));
   switch (e.op) {
     case 'min': case 'max': return `${e.op}(${e.args.map((a) => toText(a)).join('; ')})`;
-    case 'floor100': return `abgerundet auf 100 € (${toText(e.args[0])})`;
-    case 'floor1': return `abgerundet (${toText(e.args[0])})`;
+    case 'floor100': return tr('expr.abgerundet_auf_100', { args: toText(e.args[0]) });
+    case 'floor1': return tr('expr.abgerundet', { args: toText(e.args[0]) });
     default: {
       const s = args.join(` ${e.op} `);
       return (PREC[e.op] ?? 0) < parent ? `(${s})` : s;

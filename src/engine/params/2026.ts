@@ -1,4 +1,5 @@
 import type { TaxParams } from '../types';
+import { tr } from '../../i18n';
 
 export const PARAMS_2026: TaxParams = {
   year: 2026,
@@ -25,8 +26,8 @@ export const PARAMS_2026: TaxParams = {
   heuristics: {
     gfSalaryShare: {
       value: 0.5, provenance: 'assumption',
-      label: 'Faustregel, keine feste Grenze – Einzelfall (Fremdvergleich) entscheidet',
-      source: 'Faustregel aus der BFH-Rechtsprechung zur Angemessenheit: Nach Abzug der Geschäftsführerbezüge soll der GmbH ein Jahresüberschuss vor Ertragsteuern mindestens in gleicher Höhe verbleiben (50 %-Grenze bei Gewinntantiemen, BFH I R 50/94). Keine gesetzliche Grenze.',
+      label: tr('par.faustregel_keine_feste_grenze_einzelfall'),
+      source: tr('par.faustregel_aus_der_bfh_rechtsprechung'),
     },
   },
 };

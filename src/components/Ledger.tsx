@@ -4,14 +4,16 @@ import { ExprChips, ResultChip } from './Chips';
 import { stepAmount } from './StepInfo';
 import { Tex } from './Tex';
 import { Tooltip } from './Tooltip';
+import { useT } from '../i18n/react';
 
-const GROUPS: { level: NonNullable<Step['level']>; title: string }[] = [
-  { level: 'company', title: 'Unternehmensebene' },
-  { level: 'personal', title: 'Gesellschafterebene' },
-  { level: 'total', title: 'Ergebnis' },
-];
+const GROUPS = [
+  { level: 'company', title: 'led.company' },
+  { level: 'personal', title: 'led.personal' },
+  { level: 'total', title: 'led.total' },
+] as const satisfies readonly { level: NonNullable<Step['level']>; title: 'led.company' | 'led.personal' | 'led.total' }[];
 
 function Row({ s, showTex, chips }: { s: Step; showTex: boolean; chips: boolean }) {
+  const t = useT();
   const isInput = s.provenance !== 'calculated';
   const final = s.key === 'total';
   return (
@@ -19,7 +21,7 @@ function Row({ s, showTex, chips }: { s: Step; showTex: boolean; chips: boolean 
       <span className="ledger__op" aria-hidden="true">{isInput ? '' : '='}</span>
       <span className="ledger__label">
         {s.label}
-        <Tooltip label={`Erklärung: ${s.label}`}><span className="tt-line">{s.explanation}</span><span className="tooltip__ref">{s.lawRef}</span></Tooltip>
+        <Tooltip label={t('led.explain', { label: s.label })}><span className="tt-line">{s.explanation}</span><span className="tooltip__ref">{s.lawRef}</span></Tooltip>
       </span>
       <span className="ledger__badge"><Badge p={s.provenance} /></span>
       <span className="ledger__amount num">{stepAmount(s)}</span>
@@ -35,6 +37,7 @@ function Row({ s, showTex, chips }: { s: Step; showTex: boolean; chips: boolean 
 
 /** Rechenkette: vertical ledger like a tax assessment. */
 export function Ledger({ steps, showTex = false, chips = true, grouped = true }: { steps: Step[]; showTex?: boolean; chips?: boolean; grouped?: boolean }) {
+  const t = useT();
   if (!grouped || steps.every((s) => !s.level)) {
     return <ol className="ledger">{steps.map((s, i) => <Row key={i} s={s} showTex={showTex} chips={chips} />)}</ol>;
   }
@@ -45,7 +48,7 @@ export function Ledger({ steps, showTex = false, chips = true, grouped = true }:
         if (!items.length) return null;
         return (
           <details key={g.level} className="ledger-group" open>
-            <summary>{g.title}</summary>
+            <summary>{t(g.title)}</summary>
             <ol className="ledger">{items.map((s, i) => <Row key={i} s={s} showTex={showTex} chips={chips} />)}</ol>
           </details>
         );

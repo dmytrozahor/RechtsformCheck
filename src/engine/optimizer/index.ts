@@ -6,6 +6,7 @@ import { ShareholderLoanMeasure, BankLoanMeasure, GewinnverwendungMeasure, Schue
 import { SalarySplitMeasure, DividendMethodMeasure, ThesaurierungMeasure, IabMeasure, DegressiveAfaMeasure, StandortMeasure, RechtsformMeasure } from './measures';
 import type { CalcContext, Inputs, TaxParams } from '../types';
 import type { MeasureResult } from './types';
+import { withLang } from '../../i18n';
 
 export * from './types';
 export * from './hints';
@@ -34,10 +35,12 @@ export const financingMeasureRegistry = new MeasureRegistry()
 export function runOptimizer(
   inputs: Inputs, provider: ParamsSource = TaxParamsProvider, ctx?: CalcContext, registry: MeasureRegistry = defaultMeasureRegistry,
 ): MeasureResult[] {
-  const params: TaxParams = provider.forYear(2026);
-  const focus = analyze(inputs, params, ctx).cheapest;
-  const out = registry.all().filter((m) => m.applies(inputs)).map((m) => m.evaluate(inputs, { params, provider, ctx, focus }));
-  return out.sort((a, b) => b.effect - a.effect);
+  return withLang(ctx?.msg?.lang, () => {
+    const params: TaxParams = provider.forYear(2026);
+    const focus = analyze(inputs, params, ctx).cheapest;
+    const out = registry.all().filter((m) => m.applies(inputs)).map((m) => m.evaluate(inputs, { params, provider, ctx, focus }));
+    return out.sort((a, b) => b.effect - a.effect);
+  });
 }
 
 /** Applies accepted measures: input overlay plus profit deltas per year. */

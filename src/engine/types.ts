@@ -116,7 +116,7 @@ export type Provenance = 'user' | 'default' | 'preset' | 'law' | 'assumption' | 
 export interface Operand { label: string; value: string; provenance: Provenance; lawRef?: string }
 
 /** Optional per-input provenance supplied by the UI (default: 'user'). */
-export interface CalcContext { provenance?: Partial<Record<keyof Inputs, Provenance>>; /** skip building explanation steps (fast numeric evaluation) */ lean?: boolean }
+export interface CalcContext { /** injected message function (default German) */ msg?: import('../i18n').Msg; provenance?: Partial<Record<keyof Inputs, Provenance>>; /** skip building explanation steps (fast numeric evaluation) */ lean?: boolean }
 
 export type Fmt = 'eur' | 'pct' | 'int' | 'num';
 export type ExprOp = '+' | '−' | '×' | '÷' | 'min' | 'max' | 'floor100' | 'floor1';
@@ -128,7 +128,7 @@ export type Expr =
 export type StepUnit = 'eur' | 'percent' | 'factor';
 
 export type TaxKey = 'gewst' | 'est' | 'soliEst' | 'kst' | 'soliKst' | 'abgeltung' | 'soliAbgeltung';
-export type StepKey = TaxKey | 'par35Credit' | 'total';
+export type StepKey = TaxKey | 'par35Credit' | 'total' | 'zvE';
 
 export interface Step {
   label: string;
