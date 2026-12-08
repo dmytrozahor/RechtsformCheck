@@ -44,6 +44,12 @@ jobs:
         run: npm run build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
+      - name: Smoke test built site (must render, no runtime errors)
+        run: |
+          npm install -g playwright && npx playwright install --with-deps chromium
+          npx vite preview --port 4173 --strictPort --base "/${{ github.event.repository.name }}/" &
+          sleep 4
+          node tests/smoke/site-smoke.mjs "http://localhost:4173/${{ github.event.repository.name }}/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
