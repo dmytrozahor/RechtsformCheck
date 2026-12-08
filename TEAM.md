@@ -1,6 +1,6 @@
 # Team brief — RechtsformCheck
 
-Source of truth for product logic: `SPEC.md`. Lecture material (German PDFs, already text-extractable with `pdftotext`): `/home/claude/vl/`.
+Source of truth for product logic: `SPEC.md`. Lecture material (KIT script, Kapitel 1–2; not part of the repository).
 
 Product direction from the founder (Dmytro):
 - UI must be **coherent and lightweight**: everything in **compact blocks/cards**, dense but calm, optimized for UX. No hero banners, no decorative fluff inside the app. One screen, inputs + results visible without much scrolling on a laptop.
