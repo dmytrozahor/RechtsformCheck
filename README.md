@@ -1,9 +1,36 @@
 # RechtsformCheck
 
-[![CI & GitHub Pages](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) · **Live-Demo:** über GitHub Pages (Link unter „Deployments“ rechts im Repo)
+[![CI & GitHub Pages](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) · **Live-Demo:** [dmytrozahor.github.io/RechtsformCheck](https://dmytrozahor.github.io/RechtsformCheck/)
 
 
 **Welche Rechtsform ist für Ihr Unternehmen steuerlich am günstigsten? Einzelunternehmen, Freiberufler, Personengesellschaft oder GmbH/UG im direkten Vergleich, Schritt für Schritt nachvollziehbar.**
+
+<a href="https://dmytrozahor.github.io/RechtsformCheck/"><img src="docs/assets/screenshots/einfach-1366.png" width="100%" alt="RechtsformCheck – Schnellcheck mit Antwort und Top-Sparhebeln"></a>
+
+<details>
+<summary><b>Weitere Ansichten</b> (Mobil, Steuern legal sparen, Finanzierung, Lernmodus, Langfristig)</summary>
+
+<p>
+<img src="docs/assets/screenshots/einfach-390.png" width="32%" alt="Mobilansicht 390 px">
+</p>
+
+**Steuern legal sparen** – jede Maßnahme mit Wirkung, dauerhaft/Stundung, Risiko und §:
+
+<img src="docs/assets/screenshots/detail-optimizer-1366.png" width="100%" alt="Detailansicht: Steuern legal sparen">
+
+**Finanzierung & Gewinnverwendung** – Steuer dieses Jahr und Vermögensvorteil als Barwert:
+
+<img src="docs/assets/screenshots/finanzierung-open-1366.png" width="100%" alt="Finanzierung und Gewinnverwendung">
+
+**Lernmodus** – Rechenkette mit Formel-Chips und hergeleiteter Formel:
+
+<img src="docs/assets/screenshots/lern-formel-1366.png" width="100%" alt="Lernmodus mit Formeln">
+
+**Langfristig** – Projektion bis 2035 mit Barwert je Rechtsform:
+
+<img src="docs/assets/screenshots/horizon-long-1366.png" width="100%" alt="Langfristige Sicht">
+
+</details>
 
 <img src="docs/assets/how-it-works.svg" width="100%">
 
