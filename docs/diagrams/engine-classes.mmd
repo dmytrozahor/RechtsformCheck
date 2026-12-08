@@ -1,0 +1,223 @@
+classDiagram
+    direction LR
+    class LegalFormCalculator {
+        <<interface>>
+        +LegalForm id
+        +string label
+        +calculate(inputs, params, ctx) Result
+    }
+    class CalculatorRegistry {
+        -Map items
+        +register(c) CalculatorRegistry
+        +get(id) LegalFormCalculator
+        +all() LegalFormCalculator[]
+        +ids() LegalForm[]
+    }
+    class EinzelunternehmenCalculator {
+        +id EU_GEWERBE
+    }
+    class FreiberuflerCalculator {
+        +id EU_FREIBERUF
+    }
+    class PersGCalculator {
+        +id PERSG
+    }
+    class GmbHCalculator {
+        +id GMBH
+    }
+    class StepTrail {
+        <<builder>>
+        +add(label, amount, lawRef, explanation, extra) StepTrail
+        +build() Step[]
+    }
+    class Step {
+        +string label
+        +number amount
+        +string lawRef
+        +string explanation
+        +string formula
+        +string tex
+        +Expr expr
+        +Provenance provenance
+        +Operand[] operands
+    }
+    class Result {
+        +LegalForm form
+        +Step[] steps
+        +Taxes taxes
+        +number totalTax
+        +number effectiveRate
+        +number netToOwner
+        +number retainedInCompany
+        +string[] warnings
+        +rowNotes
+    }
+    class CalcContext {
+        +provenance per input
+    }
+    class TaxParams {
+        +number year
+        +est
+        +soli
+        +gewst
+        +kst
+        +kap
+    }
+    class TaxParamsProvider {
+        <<static>>
+        +forYear(year) TaxParams
+        +default() TaxParams
+        +register(p) void
+        +years() number[]
+    }
+    class EstModule {
+        <<module est.ts>>
+        +estTarif(zvE, joint, params)
+    }
+    class SoliModule {
+        <<module soli.ts>>
+        +soliOnEst(est, joint, params)
+        +soliFlat(base, params)
+    }
+    class GewStModule {
+        <<module gewst.ts>>
+        +calcGewSt(gewinn, freibetrag, hebesatz, params)
+    }
+    class KStModule {
+        <<module kst.ts>>
+        +calcKst(base, params)
+    }
+    class KapitalertragModule {
+        <<module kapitalertrag.ts>>
+        +calcAbgeltung(dividend, joint, params)
+        +teileinkuenfteAnteil(dividend, params)
+    }
+    class CompareAll {
+        <<function rechtsform.ts>>
+        +compareAll(inputs, params, ctx, registry)
+        +cheapestForm(results, eligible)
+    }
+    class BreakEven {
+        <<function breakEven.ts>>
+        +breakEven(inputs, range, step, params)
+    }
+    LegalFormCalculator <|.. EinzelunternehmenCalculator
+    LegalFormCalculator <|.. FreiberuflerCalculator
+    LegalFormCalculator <|.. PersGCalculator
+    LegalFormCalculator <|.. GmbHCalculator
+    CalculatorRegistry o-- LegalFormCalculator : holds
+    CompareAll ..> CalculatorRegistry : iterates all()
+    CompareAll ..> TaxParamsProvider : default params fallback
+    BreakEven ..> CompareAll : loops over profit
+    LegalFormCalculator ..> Result : returns
+    Result o-- Step
+    StepTrail o-- Step
+    LegalFormCalculator ..> StepTrail : narrates with
+    LegalFormCalculator ..> CalcContext : optional
+    LegalFormCalculator ..> TaxParams : receives
+    TaxParamsProvider o-- TaxParams
+    EinzelunternehmenCalculator ..> EstModule
+    EinzelunternehmenCalculator ..> SoliModule
+    EinzelunternehmenCalculator ..> GewStModule
+    FreiberuflerCalculator ..> EstModule
+    FreiberuflerCalculator ..> SoliModule
+    PersGCalculator ..> EstModule
+    PersGCalculator ..> SoliModule
+    PersGCalculator ..> GewStModule
+    GmbHCalculator ..> GewStModule
+    GmbHCalculator ..> KStModule
+    GmbHCalculator ..> SoliModule
+    GmbHCalculator ..> KapitalertragModule
+    GmbHCalculator ..> EstModule
+    class ExprModule {
+        <<module expr.ts, tagged union>>
+        +num(value, label, provenance)
+        +add, sub, mul, div, min, max
+        +floor100, floor1, fn
+        +evalExpr(e) number
+        +toText(e) string
+        +toTex(e, mode) string
+        +operandsOf(e) Operand[]
+    }
+    class Measure {
+        <<interface, Strategy>>
+        +id string
+        +applies(inputs) boolean
+        +evaluate(inputs, mc) MeasureResult
+    }
+    class MeasureContext {
+        +TaxParams params
+        +ParamsSource provider
+        +CalcContext ctx
+        +LegalForm focus
+    }
+    class MeasureRegistry {
+        +register(m) MeasureRegistry
+        +all() Measure[]
+    }
+    class MeasureResult {
+        +number effect
+        +effects short medium long
+        +type dauerhaft or Stundung
+        +risk
+        +legalBasis
+        +conditions
+        +changes Partial of Inputs
+        +deltas per year
+        +wealth
+        +informational
+    }
+    class Optimizer {
+        <<module optimizer/index.ts>>
+        +defaultMeasureRegistry
+        +financingMeasureRegistry
+        +runOptimizer(inputs, provider, ctx, registry)
+        +runFinancing(inputs, provider, ctx)
+        +overlay(inputs, applied)
+    }
+    class Rank {
+        <<module optimizer/rank.ts>>
+        +rankMeasures(measures, totals, eligible, recommended)
+    }
+    class Salary {
+        <<module optimizer/salary.ts>>
+        +optimizeSalary(inputs, params, ctx, fine, limit)
+        +salaryCapFor(inputs, params, limit)
+    }
+    class Wealth {
+        <<module wealth.ts>>
+        +gmbhWealth(inputs, h, provider)
+        +par34aWealth(inputs, form, h, provider)
+        +privateReturnTax(gross, pbLeft, params)
+    }
+    class Projection {
+        <<module projection.ts>>
+        +project(inputs, horizon, provider, ctx, deltas, registry)
+    }
+    class ParamsSource {
+        <<interface>>
+        +forYear(year) TaxParams
+    }
+    class Comparison {
+        <<module comparison.ts>>
+        +eligibleForms(founders, activity)
+        +analyze(inputs, params, ctx)
+    }
+    Step ..> ExprModule : formula and tex generated
+    Measure <|.. SalarySplitMeasure
+    Measure <|.. DividendMethodMeasure
+    Measure <|.. IabMeasure
+    Measure <|.. FinancingMeasures
+    MeasureRegistry o-- Measure : holds
+    Optimizer ..> MeasureRegistry : default and financing registries
+    Measure ..> MeasureContext : receives
+    Measure ..> MeasureResult : returns
+    SalarySplitMeasure ..> Salary
+    FinancingMeasures ..> Wealth
+    Wealth ..> Projection
+    Projection ..> CompareAll
+    Projection ..> ParamsSource
+    TaxParamsProvider ..|> ParamsSource
+    Rank ..> MeasureResult : splits into top and others
+    Comparison ..> CalculatorRegistry : selects strategies
+    Optimizer ..> Comparison : focus form

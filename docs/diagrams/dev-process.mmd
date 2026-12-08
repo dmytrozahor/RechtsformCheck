@@ -1,0 +1,17 @@
+flowchart TD
+    A["Spec<br/>SPEC.md + lecture mapping<br/>(CTO, Founder)"] --> B["Engine TDD<br/>failing test from SPEC section 5,<br/>then implement (Senior Dev, Tester)"]
+    B --> B2{"All golden cases<br/>and property tests green?"}
+    B2 -- no --> B
+    B2 -- yes --> C["UI build<br/>components + useComparison<br/>(Senior Dev)"]
+    C --> D["Design review<br/>tokens, density, German copy<br/>(Designer, CTO)"]
+    D --> D2{"Design OK?"}
+    D2 -- no --> C
+    D2 -- yes --> E["QA<br/>regression run, exploratory tests,<br/>QA_REPORT.md (Tester)"]
+    E --> E2{"Release gate:<br/>no open critical/high bugs?"}
+    E2 -- no --> C
+    E2 -- yes --> F["Release<br/>build, tag, publish docs (CTO)"]
+    F --> G["Feedback<br/>Professor, first clients/founders<br/>questions in PROFESSOR.md section 11"]
+    G --> H["Triage<br/>legal correctness first,<br/>then UX, then new features (CTO)"]
+    H --> A
+    classDef gate fill:#fff4dd,stroke:#b07a10,color:#111
+    class B2,D2,E2 gate

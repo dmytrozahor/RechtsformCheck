@@ -1,0 +1,21 @@
+flowchart TD
+    S(["Founder has a business idea"]) --> Q1{"Activity type?"}
+    Q1 -- "gewerblich" --> I1["Enter expected profit,<br/>Hebesatz of the municipality"]
+    Q1 -- "freiberuflich (par. 18 EStG)" --> I1
+    I1 --> I2["Set personal situation:<br/>single / joint, other income, deductions"]
+    I2 --> I3{"Several owners?"}
+    I3 -- yes --> I4["Set number of partners (PersG)"]
+    I3 -- no --> I5
+    I4 --> I5{"GmbH considered?"}
+    I5 -- yes --> I6["Set Geschäftsführergehalt,<br/>payout share, dividend method"]
+    I5 -- no --> R
+    I6 --> R["Live result: table + stacked bars,<br/>cheapest form highlighted"]
+    R --> X{"Understand why?"}
+    X -- yes --> BE
+    X -- no --> W["Open Rechenweg:<br/>step list with law references"]
+    W --> BE["Check break-even chart:<br/>from which profit does GmbH pay off?"]
+    BE --> A{"Assumptions realistic?"}
+    A -- no --> I1
+    A -- yes --> D["Read assumptions + disclaimer"]
+    D --> N["Talk to a Steuerberater with<br/>a shortlist of 1-2 legal forms"]
+    N --> E(["Informed decision"])

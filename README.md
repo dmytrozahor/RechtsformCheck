@@ -1,0 +1,68 @@
+# RechtsformCheck
+
+**Welche Rechtsform ist für Ihr Unternehmen steuerlich am günstigsten? Einzelunternehmen, Freiberufler, Personengesellschaft oder GmbH/UG im direkten Vergleich, Schritt für Schritt nachvollziehbar.**
+
+<img src="docs/assets/how-it-works.svg" width="100%">
+
+## Beispiel
+
+150 000 € Gewinn, Hebesatz 450 % (Karlsruhe), Einzelveranlagung: Das gewerbliche Einzelunternehmen zahlt 55 719,59 € Steuern, die GmbH bei Vollausschüttung und Abgeltungsteuer 74 169,39 €. Warum, und ab wann sich das ändert, zeigt der Rechenweg.
+
+<img src="docs/assets/example-comparison.svg" width="100%">
+
+## Was es kann
+
+- **Vier Rechtsformen im Vergleich:** Einzelunternehmen (gewerblich), Freiberufler, Personengesellschaft (OHG/KG/GbR), GmbH/UG
+- **Vollständige Ertragsteuerkette:** Einkommensteuer (Tarif 2026), Solidaritätszuschlag, Gewerbesteuer mit Freibetrag und Hebesatz, Anrechnung nach §35 EStG, Körperschaftsteuer, Abgeltungsteuer oder Teileinkünfteverfahren
+- **Break-even:** ab welchem Gewinn sich die GmbH steuerlich lohnt (bei Ihren Annahmen)
+- **Rechenweg anzeigen:** jeder Schritt mit Paragrafenverweis und Erklärung
+- **Eigene Annahmen:** Gewinn, Hebesatz, Einzel- oder Zusammenveranlagung, weitere Einkünfte, Geschäftsführergehalt, Ausschüttungsquote
+- **Steuern legal sparen:** Gestaltungsideen wie Geschäftsführergehalt gegen Ausschüttung, Investitionsabzugsbetrag oder Standort, jeweils als *dauerhaft* oder nur *Stundung* gekennzeichnet, mit Voraussetzungen und Risiko
+- **Finanzierung & Gewinnverwendung:** Gesellschafterdarlehen, Bankdarlehen, Thesaurierung gegen Ausschüttung (Endvermögen mit Renditen), Schütt-aus-Hol-zurück und §34a als Stundung
+- **Kurz-, mittel- und langfristig:** Projektion bis 2035 inklusive beschlossener Körperschaftsteuersenkung und Barwert der Steuerzahlungen
+- **Live-Berechnung** im Browser, keine Anmeldung, keine Daten verlassen Ihren Rechner
+
+<img src="docs/assets/legal-sparen.svg" width="100%">
+
+## Für wen
+
+<img src="docs/assets/who-is-it-for.svg" width="100%">
+
+- **Gründer:innen und kleine Unternehmen**, die vor der Rechtsformwahl eine erste Orientierung suchen
+- **Studierende** der Unternehmensbesteuerung (entstanden begleitend zur KIT-Vorlesung *Grundlagen der Unternehmensbesteuerung*)
+- **Später:** Unternehmen, die nachsteuerliche Entscheidungen (Kapitalwert, Make-or-Buy, Standortvergleich) mit eigenen Daten rechnen wollen
+
+## Quickstart
+
+```bash
+npm install
+npm run dev     # Entwicklungsserver
+npm test        # Tests der Steuer-Engine
+```
+
+Ausführliche Anleitung: [docs/SETUP.md](docs/SETUP.md)
+
+## Dokumentation
+
+| Dokument | Inhalt |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Aufbau, Entwurfsentscheidungen, Erweiterungsleitfaden (englisch) |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Entwicklungsprozess, Phasen, Kennzahlen, Rollen (englisch) |
+| [docs/PROFESSOR.md](docs/PROFESSOR.md) | Fachliche Modellierung, Formeln, Rechenbeispiel, Bezug zur Vorlesung |
+| [SPEC.md](SPEC.md) | Spezifikation und Testfälle |
+
+## Status und Roadmap
+
+Phase 1 (MVP, Steuerjahr 2026): Vergleich der vier Rechtsformen. Phase 2: §34a EStG, Kirchensteuer, Gewerbesteuer-Hinzurechnungen, Mehrjahressicht inkl. beschlossener Körperschaftsteuersenkung 2028 bis 2032, Gründungskosten (z. B. Kartenterminal). Phase 3: Kapitalwert nach Steuern, Make-or-Buy, Standortvergleich, Datenimport.
+
+## Haftungsausschluss
+
+**Simulation zu Lernzwecken. Keine Steuerberatung im Sinne des StBerG. Vereinfachte Berechnung - vor Entscheidungen Steuerberater:in konsultieren.** Die Berechnung enthält bewusste Vereinfachungen (u. a. keine Kirchensteuer, keine Hinzurechnungen bei der Gewerbesteuer, keine Sozialversicherung). Alle Annahmen sind in der Anwendung und in [docs/PROFESSOR.md](docs/PROFESSOR.md) aufgeführt.
+
+## Mitwirken und Feedback
+
+Fehler in einer Berechnung? Bitte ein Issue mit Eingaben, erwartetem und angezeigtem Wert sowie Gesetzesverweis eröffnen.
+
+## Lizenz
+
+MIT (vorläufig, wird vor der Veröffentlichung bestätigt).

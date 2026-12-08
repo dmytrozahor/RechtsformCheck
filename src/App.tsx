@@ -1,0 +1,190 @@
+import { useCallback, useMemo, useReducer, useState } from 'react';
+import { buildSummary, formatEur, HORIZON_YEARS, rankMeasures } from './engine';
+import type { AppliedMeasure, Inputs, LegalForm, Provenance, Taxes } from './engine';
+import { initialState, uiReducer } from './state/inputsReducer';
+import { useDebounced } from './hooks/useDebounced';
+import { useModel } from './useModel';
+import { InputQuick, InputRest } from './components/InputPanel';
+import { useMedia } from './hooks/useMedia';
+import { ResultTable } from './components/ResultTable';
+import { HorizonTable } from './components/HorizonTable';
+import { BurdenChart } from './components/BurdenChart';
+import { BreakEvenChart } from './components/BreakEvenChart';
+import { CumulativeChart } from './components/CumulativeChart';
+import { Waterfall } from './components/Waterfall';
+import type { WaterfallData } from './components/Waterfall';
+import { TarifVisualizer } from './components/TarifVisualizer';
+import { ChainSection } from './components/ChainSection';
+import { SavingsList, HintList } from './components/Savings';
+import { FinancingCard } from './components/FinancingCard';
+import { Scenarios } from './components/Scenarios';
+import { AdviserView } from './components/AdviserView';
+import { Assumptions } from './components/Assumptions';
+import { Glossary } from './components/Glossary';
+import { ProvLegend } from './components/ProvLegend';
+import { Sources } from './components/Sources';
+import { Disclaimer, DISCLAIMER_TEXT } from './components/Disclaimer';
+import { DepthControl, HorizonControl } from './components/Controls';
+import { Tooltip } from './components/Tooltip';
+
+export default function App() {
+  const [state, dispatch] = useReducer(uiReducer, initialState);
+  const { depth, horizon, showTex, adviser, applied, touched } = state;
+  const debounced = useDebounced(state.inputs, 150);
+  const prov = useCallback((k: string): Provenance => touched[k] ?? 'default', [touched]);
+  const m = useModel(debounced, touched, applied, horizon, true);
+  const { comparison, projection, measures, financing, rankable, eff } = m;
+  const { results, eligible, cheapest, notices } = comparison;
+  const [copied, setCopied] = useState('');
+  const narrow = useMedia('(max-width: 900px)');
+
+  const onApply = (a: AppliedMeasure) => dispatch({ type: 'apply', measure: a });
+  const onUnapply = (id: string) => dispatch({ type: 'unapply', id });
+  const set = useCallback((patch: Partial<Inputs>, source: 'user' | 'preset' = 'user') => dispatch({ type: 'set', patch, source }), []);
+
+  const copy = async () => {
+    const text = buildSummary(eff, comparison, measures, DISCLAIMER_TEXT);
+    try { await navigator.clipboard.writeText(text); setCopied('Zusammenfassung kopiert.'); }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); setCopied('Zusammenfassung kopiert.'); } catch { setCopied('Kopieren nicht möglich.'); }
+      document.body.removeChild(ta);
+    }
+    window.setTimeout(() => setCopied(''), 2500);
+  };
+
+  const burden = useMemo(() => {
+    const taxes = {} as Record<LegalForm, Taxes>;
+    const extra: Partial<Record<LegalForm, number>> = {};
+    for (const f of eligible) {
+      taxes[f] = projection ? projection.byForm[f].taxes : results[f].taxes;
+      if (projection) extra[f] = projection.byForm[f].finalDistributionTax;
+    }
+    return { taxes, extra };
+  }, [eligible, projection, results]);
+
+  const waterfall: WaterfallData[] = useMemo(() => eligible.map((f) => {
+    const t = burden.taxes[f]; const extraTax = burden.extra[f] ?? 0;
+    const profit = projection ? projection.byForm[f].profitSum : eff.profit;
+    const retained = projection ? projection.byForm[f].retainedSum - (projection.byForm[f].retainedEnd === 0 && f === 'GMBH' ? projection.byForm[f].retainedSum : 0) : results[f].retainedInCompany;
+    const totalTax = t.gewst + t.est + t.soliEst + t.kst + t.soliKst + t.abgeltung + t.soliAbgeltung + extraTax;
+    return { form: f, profit, taxes: t, extraTax, net: Math.max(0, profit - totalTax - retained), retained };
+  }), [eligible, burden, projection, eff.profit, results]);
+
+  const ranked = useMemo(() => rankMeasures(
+    rankable, Object.fromEntries(eligible.map((f) => [f, results[f].totalTax])), eligible, cheapest,
+  ), [rankable, eligible, results, cheapest]);
+  const einfach = depth === 'einfach';
+  const lern = depth === 'lern';
+  const horizonLabel = horizon === 'short' ? 'dieses Jahr' : horizon === 'medium' ? `${HORIZON_YEARS.medium} Jahre` : `${HORIZON_YEARS.long} Jahre`;
+  const warnings = Array.from(new Set(eligible.flatMap((f) => results[f].warnings)));
+
+  const quick = <InputQuick inputs={state.inputs} prov={prov} set={set} template={(id) => dispatch({ type: 'template', id })} />;
+  const rest = <InputRest inputs={state.inputs} prov={prov} set={set} template={(id) => dispatch({ type: 'template', id })} />;
+  const answerEl = (
+<section className="card answer main__answer" aria-live="polite" aria-labelledby="answer-h">
+                <h2 id="answer-h" className="sr-only">Ergebnis</h2>
+                <p className="answer__sentence">{m.answer}</p>
+                <ul className="notices">{notices.map((n) => <li key={n}><span className="hint-chip">{n}</span></li>)}</ul>
+                {warnings.length > 0 && <ul className="warnings" role="alert">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+              </section>
+  );
+  const saveEl = (
+<section className="card main__save" aria-labelledby="save-h">
+                <div className="card__head">
+                  <h2 id="save-h">{einfach ? 'Top 3 Sparhebel' : 'Steuern legal sparen'}</h2>
+                  {applied.length > 0 && <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'resetMeasures' })}>Alle zurücksetzen</button>}
+                </div>
+                <SavingsList ranked={ranked} horizon={horizon} applied={applied} limit={einfach ? 3 : undefined} onApply={onApply} onUnapply={onUnapply} detail={!einfach} salaryLimit={state.inputs.salaryLimit} onSalaryLimit={(l) => set({ salaryLimit: l })} />
+                {!einfach && <HintList />}
+              </section>
+  );
+  const restEl = (
+    <>
+              <section className="card" aria-labelledby="cmp-h">
+                <div className="card__head">
+                  <h2 id="cmp-h">Vergleich ({horizonLabel})</h2>
+                  <HorizonControl value={horizon} onChange={(h) => dispatch({ type: 'horizon', horizon: h })} />
+                </div>
+                {projection
+                  ? <HorizonTable p={projection} forms={eligible} cheapest={cheapest} compact={einfach} discountRate={eff.discountRate} />
+                  : <ResultTable results={results} forms={eligible} cheapest={cheapest} compact={einfach} />}
+                <Disclaimer variant="inline" />
+              </section>
+
+              {!einfach && (
+                <>
+                  <div className="charts">
+                    <section className="card"><h2>Zusammensetzung ({horizonLabel})</h2><BurdenChart taxes={burden.taxes} extra={burden.extra} forms={eligible} /></section>
+                    <section className="card">
+                      {projection
+                        ? <><h2>Kumulierte Steuer</h2><CumulativeChart p={projection} forms={eligible} /></>
+                        : <><h2>Ab wann lohnt sich die GmbH?</h2><BreakEvenChart be={m.be} forms={eligible} profit={eff.profit} against={m.against} /></>}
+                    </section>
+                  </div>
+                  <section className="card"><h2>Vom Gewinn zum Netto ({horizonLabel})</h2><Waterfall data={waterfall} /></section>
+                  <section className="card" aria-labelledby="chain-h">
+                    <div className="card__head">
+                      <h2 id="chain-h">Rechenkette (Jahr 2026)</h2>
+                      {lern && (
+                        <label className="check">
+                          <input type="checkbox" checked={showTex} onChange={(e) => dispatch({ type: 'tex', on: e.target.checked })} />
+                          <span>Formel</span>
+                          <Tooltip label="Info: Formel"><span>Zeigt die Herleitung in drei Zeilen: symbolisch, mit Ihren Zahlen, Ergebnis.</span></Tooltip>
+                        </label>
+                      )}
+                    </div>
+                    <ChainSection results={results} forms={eligible} openByDefault={lern} showTex={lern && showTex} />
+                  </section>
+                  {financing.length > 0 && <FinancingCard measures={financing} horizon={horizon} applied={applied} bankRate={eff.bankInterestRate} onApply={onApply} onUnapply={onUnapply} />}
+                  <Scenarios inputs={state.inputs} onLoad={(i) => dispatch({ type: 'load', inputs: i })} />
+                </>
+              )}
+
+              {lern && (
+                <>
+                  <section className="card"><h2>Einkommensteuertarif</h2><TarifVisualizer results={results} forms={eligible} assessment={eff.assessment} /></section>
+                  <div className="charts"><Glossary /><div className="stack"><ProvLegend /><Assumptions /></div></div>
+                </>
+              )}
+              {!lern && !einfach && <Assumptions />}
+              {einfach && <p className="hint">Mehr Zahlen, Diagramme und die Rechenkette gibt es unter „Detail“ und „Lernmodus“ (oben rechts).</p>}
+              <Sources />
+    </>
+  );
+
+  return (
+    <div className={`app${adviser ? ' adviser-mode' : ''}`}>
+      <a className="skip-link no-print" href="#answer-h" onClick={(e) => { e.preventDefault(); const el = document.getElementById('answer-h'); if (el) { el.setAttribute('tabindex', '-1'); el.focus(); el.scrollIntoView({ block: 'start' }); } }}>Zum Ergebnis springen</a>
+      <header className="masthead no-print">
+        <div className="masthead__title"><h1>RechtsformCheck</h1><p>Steuern 2026: Einzelunternehmen, Personengesellschaft oder GmbH?</p></div>
+        <div className="masthead__tools">
+          <DepthControl value={depth} onChange={(d) => dispatch({ type: 'depth', depth: d })} />
+          <button type="button" className="btn btn--ghost" onClick={copy}>Zusammenfassung kopieren</button>
+          <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'adviser', on: true })}>Für Steuerberater:in</button>
+          <span className="sr-only" role="status" aria-live="polite">{copied}</span>
+          {copied && <span className="toast" aria-hidden="true">{copied}</span>}
+        </div>
+      </header>
+
+      {adviser ? (
+        <div className="layout"><main className="main"><AdviserView inputs={eff} comparison={comparison} measures={measures} onBack={() => dispatch({ type: 'adviser', on: false })} /></main></div>
+      ) : narrow ? (
+        <main className="layout layout--narrow">
+          {quick}
+          {answerEl}
+          {saveEl}
+          {rest}
+          {restEl}
+        </main>
+      ) : (
+        <div className="layout">
+          <aside className="side no-print">{quick}{rest}</aside>
+          <main className="main">{answerEl}{saveEl}{restEl}</main>
+        </div>
+      )}
+
+      <footer className="footer no-print"><Disclaimer variant="footer" /><p className="footer__links"><a href="#quellen" onClick={() => { const d = document.getElementById('quellen') as HTMLDetailsElement | null; if (d) d.open = true; }}>Stand: Steuerrecht 2026 · Quellen</a> · Formatierung nach de-DE · {formatEur(eff.profit)} Gewinn angesetzt</p></footer>
+    </div>
+  );
+}

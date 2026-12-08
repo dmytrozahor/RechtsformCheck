@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph Client["Browser"]
+        SPA["React SPA<br/>(unchanged engine bundle)"]
+    end
+    subgraph Backend["Phase 3 backend (not in MVP)"]
+        GW["API gateway + auth<br/>(OIDC, tenant claim)"]
+        IMP["Import service<br/>CSV / DATEV export, validation"]
+        SCEN["Scenario service<br/>stores inputs, results, versions"]
+        ENG["Engine (same TypeScript package,<br/>run in Node worker)"]
+        DB[("PostgreSQL<br/>row-level security per tenant")]
+        OBJ[("Object store<br/>uploaded files")]
+    end
+    SPA -->|"HTTPS, JWT"| GW
+    GW --> IMP
+    GW --> SCEN
+    IMP --> OBJ
+    IMP --> DB
+    SCEN --> ENG
+    SCEN --> DB
+    classDef later fill:#fff4dd,stroke:#b07a10,color:#111
+    class GW,IMP,SCEN,ENG,DB,OBJ later

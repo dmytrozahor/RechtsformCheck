@@ -1,0 +1,15 @@
+C4Container
+    title RechtsformCheck - Containers (MVP, single deployable)
+    Person(user, "User", "Founder, student, professor")
+    System_Boundary(spa, "Browser (static SPA)") {
+        Container(shell, "React shell", "React 18, TypeScript, Recharts", "InputPanel, ResultTable, charts, StepExplainer, Disclaimer. Presentational only")
+        Container(hook, "useComparison hook", "React hook, useMemo", "Only bridge between UI state and engine. Resolves params via provider, memoised, no side effects")
+        Container(engine, "Tax engine core", "Pure TypeScript, zero dependencies", "Registry, strategies (calculators/), tax modules, StepTrail. Deterministic, no I/O")
+        Container(params, "Tax parameters", "Typed TS modules per year", "PARAMS_2026, TaxParamsProvider.forYear(year). Injected, never imported by modules")
+    }
+    System_Ext(host, "Static host", "Serves the build output")
+    Rel(user, shell, "Uses", "HTTPS")
+    Rel(shell, hook, "Inputs (state)")
+    Rel(hook, engine, "compareAll(inputs, params)")
+    Rel(engine, params, "Reads injected TaxParams")
+    Rel(host, shell, "Delivers bundle")

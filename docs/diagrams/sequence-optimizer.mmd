@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant UI as Cards (Top-3, Finanzierung)
+    participant H as useComparison
+    participant A as analyze (comparison.ts)
+    participant O as runOptimizer / runFinancing
+    participant MR as MeasureRegistry
+    participant M as Measure
+    participant W as wealth.ts / projection.ts
+    participant RK as rankMeasures
+    U->>UI: edits inputs
+    UI->>H: inputs
+    H->>A: analyze(inputs)
+    A-->>H: results, eligible forms, cheapest (recommended)
+    H->>O: runOptimizer(inputs, provider, ctx, registry)
+    O->>MR: all()
+    loop each applicable measure
+        O->>M: evaluate(inputs, MeasureContext)
+        M->>W: recompute totals / end wealth (only some measures)
+        W-->>M: totals per horizon, wealth advantage
+        M-->>O: MeasureResult (effect, type, risk, conditions, changes)
+    end
+    O-->>H: results sorted by effect
+    H->>RK: rankMeasures(measures, totals, eligible, recommended)
+    RK-->>H: top (beats recommended form) and others
+    H-->>UI: Top-3 list, financing card
+    U->>UI: Anwenden
+    UI->>H: overlay(inputs, applied) via reducer
+    H->>A: analyze(patched inputs)
+    A-->>UI: updated comparison

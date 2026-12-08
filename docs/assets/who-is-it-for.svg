@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Für wen ist RechtsformCheck?</title><desc id="d">Vier Zielgruppen: Gründer, wachsende Einzelunternehmen, Studierende, später Steuerabteilungen</desc>
+<rect x="1" y="1" width="1198" height="518" rx="20" fill="#ffffff" stroke="#d9dfe7" stroke-width="2"/>
+<text x="40" y="58" font-size="28" font-weight="700" fill="#172033">Für wen ist RechtsformCheck?</text>
+<text x="40" y="88" font-size="17" fill="#546074">Wer vor einer Steuerfrage nach Rechtsform steht, rechnet hier in Sekunden</text>
+<rect x="40" y="120" width="550" height="150" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<rect x="40" y="136" width="6" height="118" rx="3" fill="#2b6cb0"/>
+<text x="68" y="166" font-size="20" font-weight="700" fill="#172033">Gründer:innen &amp; Solo-Selbstständige</text>
+<text x="68" y="204" font-size="16" fill="#546074">Rechtsform wählen: Einzelunternehmen,</text>
+<text x="68" y="228" font-size="16" fill="#546074">Personengesellschaft oder GmbH?</text>
+<rect x="610" y="120" width="550" height="150" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<rect x="610" y="136" width="6" height="118" rx="3" fill="#148a80"/>
+<text x="638" y="166" font-size="20" font-weight="700" fill="#172033">Wachsende Einzelunternehmen</text>
+<text x="638" y="204" font-size="16" fill="#546074">Wann lohnt sich die GmbH?</text>
+<text x="638" y="228" font-size="16" fill="#546074">Der Break-even auf einen Blick.</text>
+<rect x="40" y="290" width="550" height="150" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<rect x="40" y="306" width="6" height="118" rx="3" fill="#7a5fc0"/>
+<text x="68" y="330" font-size="20" font-weight="700" fill="#172033">Studierende der Betriebswirtschaftlichen</text><text x="68" y="356" font-size="20" font-weight="700" fill="#172033">Steuerlehre</text>
+<text x="68" y="394" font-size="16" fill="#546074">Rechenweg lernen: jeder Schritt</text>
+<text x="68" y="418" font-size="16" fill="#546074">mit Formel und Paragraf.</text>
+<rect x="610" y="290" width="550" height="150" rx="14" fill="#f8fafc" stroke="#546074" stroke-width="1.5" stroke-dasharray="8 6"/>
+<rect x="610" y="306" width="6" height="118" rx="3" fill="#b86e12"/>
+<text x="638" y="336" font-size="20" font-weight="700" fill="#172033">Steuerabteilungen &amp; Controlling</text>
+<text x="638" y="374" font-size="16" fill="#546074">Standort- und Investitionsentscheidungen</text>
+<text x="638" y="398" font-size="16" fill="#546074">nach Steuern.</text>
+<rect x="1016" y="306" width="96" height="26" rx="6" fill="#e9edf2"/><text x="1064" y="324" text-anchor="middle" font-size="14" font-weight="600" fill="#4a5568">Später</text>
+<text x="40" y="490" font-size="14" fill="#546074">Vereinfachte Simulation, keine Steuerberatung</text>
+</svg>

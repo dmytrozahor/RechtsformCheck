@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph L3["Layer 3 - React shell (thin, replaceable)"]
+        UI["Presentational components<br/>InputPanel, ResultTable, BurdenChart,<br/>BreakEvenChart, StepExplainer, Disclaimer"]
+        HOOK["useComparison(inputs, activity, ctx)<br/>memoised bridge"]
+    end
+    subgraph L2["Layer 2 - Params (data, versioned)"]
+        PROV["TaxParamsProvider<br/>forYear, default, register"]
+        P26["PARAMS_2026"]
+        P27["PARAMS_2027 (future)"]
+    end
+    subgraph L1["Layer 1 - Engine core (pure TS, no React, no I/O)"]
+        REG["CalculatorRegistry + compareAll<br/>breakEven"]
+        STRAT["Strategies per legal form<br/>Einzelunternehmen, Freiberufler,<br/>PersG, GmbH"]
+        TAX["Tax modules (SRP)<br/>est, soli, gewst, kst, kapitalertrag"]
+        TRAIL["StepTrail (Builder)"]
+    end
+    UI --> HOOK
+    HOOK --> PROV
+    PROV --> P26
+    PROV --> P27
+    HOOK --> REG
+    REG --> STRAT
+    STRAT --> TAX
+    STRAT --> TRAIL
+    TAX -. "receives TaxParams (DIP)" .-> P26
+    classDef core fill:#e8f1ff,stroke:#2b5fb4,color:#111
+    classDef data fill:#fff4dd,stroke:#b07a10,color:#111
+    classDef shell fill:#eaf7ee,stroke:#2f8a4a,color:#111
+    class REG,STRAT,TAX,TRAIL core
+    class PROV,P26,P27 data
+    class UI,HOOK shell

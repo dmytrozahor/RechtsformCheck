@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">Beispiel: Gesamte Steuerlast bei 150.000 € Gewinn</title><desc id="d">Balkenvergleich: Einzelunternehmen gewerblich 55.719,59 Euro, GmbH bei Vollausschüttung 74.169,39 Euro</desc>
+<rect x="1" y="1" width="1198" height="498" rx="20" fill="#ffffff" stroke="#d9dfe7" stroke-width="2"/>
+<text x="40" y="58" font-size="28" font-weight="700" fill="#172033">Beispiel: Gesamte Steuerlast bei 150.000 € Gewinn</text>
+<text x="40" y="88" font-size="17" fill="#546074">Hebesatz 450 % (Karlsruhe), Einzelveranlagung, Steuerparameter 2026</text>
+<text x="40" y="170" font-size="20" font-weight="700" fill="#172033">Einzelunternehmen</text><text x="40" y="196" font-size="15" fill="#546074">gewerblich, ESt + Soli + GewSt</text>
+<rect x="360" y="140" width="480.8" height="68" rx="8" fill="#2b6cb0"/>
+<text x="856.8" y="183" font-size="24" font-weight="700" fill="#172033">55.719,59 €</text>
+<text x="40" y="282" font-size="20" font-weight="700" fill="#172033">GmbH</text><text x="40" y="308" font-size="15" fill="#546074">bei Vollausschüttung (Abgeltungsteuer)</text>
+<rect x="360" y="252" width="640.0" height="68" rx="8" fill="#b86e12"/>
+<text x="1016.0" y="295" font-size="24" font-weight="700" fill="#172033">74.169,39 €</text>
+<line x1="360" y1="124" x2="360" y2="352" stroke="#d9dfe7" stroke-width="2"/>
+<text x="40" y="392" font-size="15" fill="#546074">Einzelunternehmen: §-35-EStG-Ermäßigung für die Gewerbesteuer ist berücksichtigt.</text>
+<text x="40" y="416" font-size="15" fill="#546074">GmbH: Gewerbe-, Körperschaftsteuer und Soli im Unternehmen, Abgeltungsteuer auf die Dividende.</text>
+<text x="40" y="460" font-size="14" fill="#546074">Vereinfachte Simulation, keine Steuerberatung</text>
+</svg>

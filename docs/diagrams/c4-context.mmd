@@ -1,0 +1,13 @@
+C4Context
+    title RechtsformCheck - System Context (MVP: no backend)
+    Person(founder, "Founder / small business", "Compares total tax burden by legal form")
+    Person(student, "Student / lecturer", "Uses the app as a learning tool for the KIT lecture")
+    System(app, "RechtsformCheck", "Static React web app. Pure TypeScript tax engine, runs entirely in the browser")
+    System_Ext(laws, "Statutes and official parameters", "EStG, KStG, GewStG, SolZG, BMF tariff formulas (manual yearly update)")
+    System_Ext(gemeinden, "Municipal Hebesatz lists", "IHK / municipalities (curated presets, manual)")
+    System_Ext(hosting, "Static hosting", "GitHub Pages / Netlify - serves HTML, JS, CSS only")
+    Rel(founder, app, "Enters profit, Hebesatz, assumptions; reads comparison")
+    Rel(student, app, "Follows the Rechenweg step by step")
+    Rel(app, hosting, "Is delivered by")
+    Rel(laws, app, "Encoded by hand into versioned TaxParams")
+    Rel(gemeinden, app, "Hebesatz presets curated by hand")

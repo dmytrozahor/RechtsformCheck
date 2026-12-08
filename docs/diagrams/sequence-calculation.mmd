@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant IP as InputPanel
+    participant APP as App (useReducer)
+    participant H as useComparison
+    participant C as compareAll (rechtsform.ts)
+    participant PP as TaxParamsProvider
+    participant R as CalculatorRegistry (defaultRegistry)
+    participant S as Strategy (per legal form)
+    participant T as Tax modules (est, soli, gewst, kst, kapitalertrag)
+    participant ST as StepTrail
+    participant V as Views (ResultTable, Charts, StepExplainer)
+    U->>IP: change profit / Hebesatz / assumptions
+    IP->>APP: dispatch set(patch)
+    APP->>H: useComparison(inputs, activity, ctx)
+    H->>C: compareAll(inputs, undefined, ctx)
+    C->>PP: default() (params fallback)
+    PP-->>C: TaxParams 2026
+    C->>R: all()
+    R-->>C: registered strategies
+    loop for each registered strategy
+        C->>S: calculate(inputs, params, ctx)
+        S->>T: calcGewSt, estTarif, soliOnEst, calcKst, calcAbgeltung
+        T-->>S: breakdown objects
+        S->>ST: add(label, amount, lawRef, explanation, expr)
+        Note over ST: formula string and TeX are generated from the Expr tree
+        S->>ST: build()
+        ST-->>S: Step[]
+        S-->>C: Result (complete, zeros not undefined)
+    end
+    C-->>H: Record of LegalForm to Result
+    H->>C: breakEven(inputs) loops compareAll over profit range
+    C-->>H: series and break-even profit
+    H-->>V: results, be, eligible, cheapest (memoised)
+    V-->>U: table, bars, break-even line, Rechenweg

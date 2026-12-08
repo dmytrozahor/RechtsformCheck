@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" role="img" aria-labelledby="t d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+<title id="t">So funktioniert RechtsformCheck</title><desc id="d">Vierstufiger Ablauf: Eingabe, Steuern je Rechtsform, Vergleich mit Break-even, Rechenweg mit Paragrafen</desc>
+<rect x="1" y="1" width="1198" height="478" rx="20" fill="#ffffff" stroke="#d9dfe7" stroke-width="2"/>
+<text x="40" y="58" font-size="28" font-weight="700" fill="#172033">So funktioniert RechtsformCheck</text>
+<text x="40" y="88" font-size="17" fill="#546074">Vier Schritte vom Gewinn zum nachvollziehbaren Vergleich</text>
+<rect x="40" y="120" width="250" height="270" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<circle cx="76" cy="160" r="20" fill="#2b6cb0"/><text x="76" y="167" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">1</text>
+<text x="60" y="216" font-size="19" font-weight="700" fill="#172033">Gewinn &amp; Gemeinde</text><text x="60" y="240" font-size="19" font-weight="700" fill="#172033">eingeben</text>
+<text x="60" y="274" font-size="15" fill="#546074">Gewinn, Hebesatz, Veranlagung</text>
+<text x="60" y="296" font-size="15" fill="#546074">und GF-Gehalt festlegen</text>
+<rect x="60" y="336" width="100" height="26" rx="6" fill="#dceff6"/><text x="110" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#0b5a7a">● Eingabe</text>
+<rect x="168.12" y="336" width="100" height="26" rx="6" fill="#ece6f7"/><text x="218" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#6b4aa8">◆ Vorlage</text>
+<path d="M296 255 H320 M313 248 L321 255 L313 262" fill="none" stroke="#546074" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="330" y="120" width="250" height="270" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<circle cx="366" cy="160" r="20" fill="#148a80"/><text x="366" y="167" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">2</text>
+<text x="350" y="216" font-size="19" font-weight="700" fill="#172033">Steuern je Rechtsform</text><text x="350" y="240" font-size="19" font-weight="700" fill="#172033">berechnen</text>
+<text x="350" y="274" font-size="15" fill="#546074">ESt, GewSt, KSt und Soli für</text>
+<text x="350" y="296" font-size="15" fill="#546074">Einzelunternehmen, PersG, GmbH</text>
+<rect x="350" y="336" width="91" height="26" rx="6" fill="#dff3e8"/><text x="396" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#17704a">§ Gesetz</text>
+<path d="M586 255 H610 M603 248 L611 255 L603 262" fill="none" stroke="#546074" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="620" y="120" width="250" height="270" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<circle cx="656" cy="160" r="20" fill="#d1782a"/><text x="656" y="167" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">3</text>
+<text x="640" y="216" font-size="19" font-weight="700" fill="#172033">Vergleich + Break-even</text><text x="640" y="240" font-size="19" font-weight="700" fill="#172033">ansehen</text>
+<text x="640" y="274" font-size="15" fill="#546074">Günstigste Rechtsform und der</text>
+<text x="640" y="296" font-size="15" fill="#546074">Gewinn, ab dem die GmbH lohnt</text>
+<rect x="640" y="336" width="117" height="26" rx="6" fill="#f9e4ec"/><text x="699" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#9b2f5a">= Berechnet</text>
+<path d="M876 255 H900 M893 248 L901 255 L893 262" fill="none" stroke="#546074" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="910" y="120" width="250" height="270" rx="14" fill="#f8fafc" stroke="#d9dfe7" stroke-width="1.5"/>
+<circle cx="946" cy="160" r="20" fill="#7a5fc0"/><text x="946" y="167" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">4</text>
+<text x="930" y="216" font-size="19" font-weight="700" fill="#172033">Rechenweg mit</text><text x="930" y="240" font-size="19" font-weight="700" fill="#172033">§-Verweisen prüfen</text>
+<text x="930" y="274" font-size="15" fill="#546074">Jeder Betrag mit Formel, Zahlen</text>
+<text x="930" y="296" font-size="15" fill="#546074">und Annahmen zum Nachlesen</text>
+<rect x="930" y="336" width="100" height="26" rx="6" fill="#fdf1d6"/><text x="980" y="354" text-anchor="middle" font-size="14" font-weight="600" fill="#8a5a00">≈ Annahme</text>
+<text x="40" y="430" font-size="14" fill="#546074">Herkunft jedes Werts: ● Eingabe  ◆ Vorlage  § Gesetz  = Berechnet  ≈ Annahme</text>
+<text x="40" y="454" font-size="14" fill="#546074">Vereinfachte Simulation, keine Steuerberatung</text>
+</svg>
