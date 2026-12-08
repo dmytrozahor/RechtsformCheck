@@ -2,6 +2,7 @@ import type { LegalForm, Result, TaxKey } from '../engine';
 import { formatEur, formatEur2, formatPercent } from '../engine';
 import { useLabels } from '../labels';
 import { useT } from '../i18n/react';
+import { useDepth } from '../state/depth';
 import { Badge } from './Badge';
 import { StepInfo } from './StepInfo';
 import { Tooltip } from './Tooltip';
@@ -11,6 +12,7 @@ interface Props { results: Record<LegalForm, Result>; forms: LegalForm[]; cheape
 export function ResultTable({ results, forms, cheapest, compact = false }: Props) {
   const L = useLabels();
   const t = useT();
+  const lern = useDepth() === 'lern';
   const rows = compact ? [] : L.taxRows.filter((r) => forms.some((f) => results[f].taxes[r.key] > 0));
   const cls = (f: LegalForm) => `num${f === cheapest ? ' best' : ''}`;
   const multi = forms.some((f) => results[f].founders > 1);
@@ -36,7 +38,7 @@ export function ResultTable({ results, forms, cheapest, compact = false }: Props
             {forms.map((f) => (
               <th key={f} scope="col" className={f === cheapest ? 'best' : ''}>
                 <span className="form-name">{L.form[f]}</span>
-                {f === cheapest && <span className="badge badge--positive">{t('rt.cheapest')}</span>}
+                {f === cheapest && <span className={lern ? 'badge badge--positive' : 'tag tag--positive'}>{t('rt.cheapest')}</span>}
               </th>
             ))}
           </tr>
@@ -46,9 +48,9 @@ export function ResultTable({ results, forms, cheapest, compact = false }: Props
             <tr key={row.key}>
               <th scope="row" className="rowhead">
                 <span className="cell cell--left"><i className="swatch" style={{ background: row.color }} aria-hidden />{row.label}
-                  <Tooltip label={t('rt.why', { tax: row.label })}>
+                  {lern && <Tooltip label={t('rt.why', { tax: row.label })}>
                     {forms.map((f) => results[f].rowNotes[row.key] && <span key={f} className="tt-line"><strong>{L.form[f]}:</strong> {results[f].rowNotes[row.key]}</span>)}
-                  </Tooltip>
+                  </Tooltip>}
                 </span>
               </th>
               {forms.map((f) => taxCell(f, row.key))}
@@ -66,7 +68,7 @@ export function ResultTable({ results, forms, cheapest, compact = false }: Props
         </tbody>
         <tfoot>
           <tr className="total">
-            <th scope="row" className="rowhead">{t('rt.total')} <Badge p="calculated" /></th>
+            <th scope="row" className="rowhead">{t('rt.total')} {lern && <Badge p="calculated" />}</th>
             {forms.map((f) => <td key={f} className={cls(f)}><span className="cell">{formatEur(results[f].totalTax)}<Tooltip label={t('rt.sum', { form: L.form[f] })}><StepInfo step={results[f].steps.find((s) => s.key === 'total')} /></Tooltip></span></td>)}
           </tr>
           {multi && <tr>

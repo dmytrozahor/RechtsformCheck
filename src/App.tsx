@@ -1,9 +1,8 @@
 import type React from 'react';
-import { LOCALES } from './i18n';
 import { LangProvider, useLang, hashFor } from './i18n/react';
 import { LANGS } from './i18n';
 import { useCallback, useMemo, useReducer, useState } from 'react';
-import { buildSummary, formatEur, HORIZON_YEARS, rankMeasures } from './engine';
+import { buildSummary, HORIZON_YEARS, rankMeasures } from './engine';
 import type { AppliedMeasure, Inputs, LegalForm, Provenance, Taxes } from './engine';
 import { initialState, uiReducer } from './state/inputsReducer';
 import { useDebounced } from './hooks/useDebounced';
@@ -27,7 +26,8 @@ import { Assumptions } from './components/Assumptions';
 import { Glossary } from './components/Glossary';
 import { ProvLegend } from './components/ProvLegend';
 import { Sources } from './components/Sources';
-import { Disclaimer } from './components/Disclaimer';
+import { DepthCtx } from './state/depth';
+import { CalmAnswer, Collapsible, ShareMenu, StatTiles, Tabs, TipCard } from './components/calm';
 import { DepthControl, HorizonControl } from './components/Controls';
 import { Tooltip } from './components/Tooltip';
 
@@ -102,90 +102,142 @@ function AppInner() {
   const lern = depth === 'lern';
   const horizonLabel = horizon === 'short' ? t('app.this_year') : t('app.n_years', { n: horizon === 'medium' ? HORIZON_YEARS.medium : HORIZON_YEARS.long });
   const warnings = Array.from(new Set(eligible.flatMap((f) => results[f].warnings)));
+  const [openGroup, setOpenGroup] = useState('');
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [finOpen, setFinOpen] = useState(false);
+  const [chartTab, setChartTab] = useState<'mix' | 'be' | 'cum'>('mix');
+  const tab = projection ? (chartTab === 'be' ? 'mix' : chartTab) : (chartTab === 'cum' ? 'mix' : chartTab);
+  const toDetail = () => { dispatch({ type: 'depth', depth: 'detail' }); window.scrollTo({ top: 0 }); };
+  const moreInputs = () => { setOpenGroup('personal'); toDetail(); };
+  const showHelp = (switchToDetail: boolean) => {
+    if (switchToDetail && einfach) dispatch({ type: 'depth', depth: 'detail' });
+    setHelpOpen(true);
+    window.setTimeout(() => { const el = document.getElementById('hilfe'); if (el) { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'start' }); } }, 30);
+  };
 
-  const quick = <InputQuick inputs={state.inputs} prov={prov} set={set} template={(id) => dispatch({ type: 'template', id })} />;
-  const rest = <InputRest inputs={state.inputs} prov={prov} set={set} template={(id) => dispatch({ type: 'template', id })} />;
+  const quick = <InputQuick inputs={state.inputs} prov={prov} set={set} template={(id) => dispatch({ type: 'template', id })} onMore={moreInputs} />;
+  const rest = <InputRest inputs={state.inputs} prov={prov} set={set} template={(id) => dispatch({ type: 'template', id })} openGroup={openGroup} onOpenGroup={setOpenGroup} />;
   const answerEl = (
-<section className="card answer main__answer" aria-live="polite" aria-labelledby="answer-h">
-                <h2 id="answer-h" className="sr-only">{t('app.result')}</h2>
-                <p className="answer__sentence">{m.answer}</p>
-                <ul className="notices">{notices.map((n) => <li key={n}><span className="hint-chip">{n}</span></li>)}</ul>
-                {warnings.length > 0 && <ul className="warnings" role="alert">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
-              </section>
+    <section className="card answer main__answer" aria-live="polite" aria-labelledby="answer-h">
+      <h2 id="answer-h" className="sr-only">{t('app.result')}</h2>
+      <p className="answer__sentence">{m.answer}</p>
+      <ul className="notices">{notices.map((n) => <li key={n}><span className="hint-chip">{n}</span></li>)}</ul>
+      {warnings.length > 0 && <ul className="warnings" role="alert">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
+    </section>
   );
   const saveEl = (
-<section className="card main__save" aria-labelledby="save-h">
-                <div className="card__head">
-                  <h2 id="save-h">{einfach ? t('app.top3') : t('app.save_legally')}</h2>
-                  {applied.length > 0 && <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'resetMeasures' })}>{t('app.reset_all')}</button>}
-                </div>
-                <SavingsList ranked={ranked} horizon={horizon} applied={applied} limit={einfach ? 3 : undefined} onApply={onApply} onUnapply={onUnapply} detail={!einfach} salaryLimit={state.inputs.salaryLimit} onSalaryLimit={(l) => set({ salaryLimit: l })} />
-                {!einfach && <HintList />}
-              </section>
+    <section className="card main__save" aria-labelledby="save-h">
+      <div className="card__head">
+        <h2 id="save-h">{t('app.save_legally')}</h2>
+        {applied.length > 0 && <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'resetMeasures' })}>{t('app.reset_all')}</button>}
+      </div>
+      <SavingsList ranked={ranked} horizon={horizon} applied={applied} limit={lern ? undefined : 3} calm={!lern} onApply={onApply} onUnapply={onUnapply} detail salaryLimit={state.inputs.salaryLimit} onSalaryLimit={(l) => set({ salaryLimit: l })} />
+      {lern && <HintList />}
+    </section>
   );
-  const restEl = (
+  const compareEl = (
+    <section className="card" aria-labelledby="cmp-h">
+      <div className="card__head">
+        <h2 id="cmp-h">{t('app.compare', { h: horizonLabel })}</h2>
+        <HorizonControl value={horizon} onChange={(h) => dispatch({ type: 'horizon', horizon: h })} />
+      </div>
+      {projection
+        ? <HorizonTable p={projection} forms={eligible} cheapest={cheapest} compact={false} discountRate={eff.discountRate} />
+        : <ResultTable results={results} forms={eligible} cheapest={cheapest} compact={false} />}
+      {!lern && <p className="legend-link"><button type="button" className="btn btn--link" onClick={() => showHelp(false)}>{t('leg.title')}</button></p>}
+    </section>
+  );
+  const burdenChart = <BurdenChart taxes={burden.taxes} extra={burden.extra} forms={eligible} />;
+  const detailCharts = (
+    <section className="card" aria-labelledby="chart-h">
+      <h2 id="chart-h" className="sr-only">{t('calm.chart')}</h2>
+      <Tabs label={t('calm.chart')} value={tab} onChange={setChartTab}
+        tabs={[{ id: 'mix', label: t('calm.chart.mix') }, ...(projection ? [{ id: 'cum' as const, label: t('calm.chart.cum') }] : [{ id: 'be' as const, label: t('calm.chart.be') }])]}>
+        {tab === 'mix' && burdenChart}
+        {tab === 'cum' && projection && <CumulativeChart p={projection} forms={eligible} />}
+        {tab === 'be' && <BreakEvenChart be={m.be} forms={eligible} profit={eff.profit} against={m.against} />}
+      </Tabs>
+    </section>
+  );
+  const scenariosEl = <Scenarios inputs={state.inputs} onLoad={(i) => dispatch({ type: 'load', inputs: i })} />;
+  const financingEl = financing.length > 0 ? (
+    <Collapsible title={t('fin.title')} open={finOpen} onToggle={() => setFinOpen((o) => !o)}>
+      <FinancingCard measures={financing} horizon={horizon} applied={applied} bankRate={eff.bankInterestRate} onApply={onApply} onUnapply={onUnapply} />
+    </Collapsible>
+  ) : null;
+
+  const einfachMain = (
     <>
-              <section className="card" aria-labelledby="cmp-h">
-                <div className="card__head">
-                  <h2 id="cmp-h">{t('app.compare', { h: horizonLabel })}</h2>
-                  <HorizonControl value={horizon} onChange={(h) => dispatch({ type: 'horizon', horizon: h })} />
-                </div>
-                {projection
-                  ? <HorizonTable p={projection} forms={eligible} cheapest={cheapest} compact={einfach} discountRate={eff.discountRate} />
-                  : <ResultTable results={results} forms={eligible} cheapest={cheapest} compact={einfach} />}
-                <Disclaimer variant="inline" />
-              </section>
-
-              {!einfach && (
-                <>
-                  <div className="charts">
-                    <section className="card"><h2>{t('app.composition', { h: horizonLabel })}</h2><BurdenChart taxes={burden.taxes} extra={burden.extra} forms={eligible} /></section>
-                    <section className="card">
-                      {projection
-                        ? <><h2>{t('app.cumulative')}</h2><CumulativeChart p={projection} forms={eligible} /></>
-                        : <><h2>{t('app.breakeven_q')}</h2><BreakEvenChart be={m.be} forms={eligible} profit={eff.profit} against={m.against} /></>}
-                    </section>
-                  </div>
-                  <section className="card"><h2>{t('app.waterfall', { h: horizonLabel })}</h2><Waterfall data={waterfall} /></section>
-                  <section className="card" aria-labelledby="chain-h">
-                    <div className="card__head">
-                      <h2 id="chain-h">{t('app.chain')}</h2>
-                      {lern && (
-                        <label className="check">
-                          <input type="checkbox" checked={showTex} onChange={(e) => dispatch({ type: 'tex', on: e.target.checked })} />
-                          <span>{t('app.formula')}</span>
-                          <Tooltip label={t('app.formula_info')}><span>{t('app.formula_tip')}</span></Tooltip>
-                        </label>
-                      )}
-                    </div>
-                    <ChainSection results={results} forms={eligible} openByDefault={lern} showTex={lern && showTex} />
-                  </section>
-                  {financing.length > 0 && <FinancingCard measures={financing} horizon={horizon} applied={applied} bankRate={eff.bankInterestRate} onApply={onApply} onUnapply={onUnapply} />}
-                  <Scenarios inputs={state.inputs} onLoad={(i) => dispatch({ type: 'load', inputs: i })} />
-                </>
-              )}
-
-              {lern && (
-                <>
-                  <section className="card"><h2>{t('app.tarif')}</h2><TarifVisualizer results={results} forms={eligible} assessment={eff.assessment} /></section>
-                  <div className="charts"><Glossary /><div className="stack"><ProvLegend /><Assumptions /></div></div>
-                </>
-              )}
-              {!lern && !einfach && <Assumptions />}
-              {einfach && <p className="hint">{t('app.more_hint')}</p>}
-              <Sources />
+      <CalmAnswer comparison={comparison} be={m.be} />
+      <StatTiles comparison={comparison} />
+      <TipCard ranked={ranked} applied={applied} onApply={onApply} onUnapply={onUnapply} onMore={toDetail} />
     </>
   );
+  const detailMain = (
+    <>
+      {answerEl}
+      {compareEl}
+      {saveEl}
+      {financingEl}
+      {detailCharts}
+      {scenariosEl}
+    </>
+  );
+  const lernMain = (
+    <>
+      {answerEl}
+      {saveEl}
+      {compareEl}
+      <div className="charts">
+        <section className="card"><h2>{t('app.composition', { h: horizonLabel })}</h2>{burdenChart}</section>
+        <section className="card">
+          {projection
+            ? <><h2>{t('app.cumulative')}</h2><CumulativeChart p={projection} forms={eligible} /></>
+            : <><h2>{t('app.breakeven_q')}</h2><BreakEvenChart be={m.be} forms={eligible} profit={eff.profit} against={m.against} /></>}
+        </section>
+      </div>
+      <section className="card"><h2>{t('app.waterfall', { h: horizonLabel })}</h2><Waterfall data={waterfall} /></section>
+      <section className="card" aria-labelledby="chain-h">
+        <div className="card__head">
+          <h2 id="chain-h">{t('app.chain')}</h2>
+          <label className="check">
+            <input type="checkbox" checked={showTex} onChange={(e) => dispatch({ type: 'tex', on: e.target.checked })} />
+            <span>{t('app.formula')}</span>
+            <Tooltip label={t('app.formula_info')}><span>{t('app.formula_tip')}</span></Tooltip>
+          </label>
+        </div>
+        <ChainSection results={results} forms={eligible} openByDefault showTex={showTex} />
+      </section>
+      {financing.length > 0 && <FinancingCard measures={financing} horizon={horizon} applied={applied} bankRate={eff.bankInterestRate} onApply={onApply} onUnapply={onUnapply} />}
+      {scenariosEl}
+      <section className="card"><h2>{t('app.tarif')}</h2><TarifVisualizer results={results} forms={eligible} assessment={eff.assessment} /></section>
+      <div id="hilfe" className="charts"><Glossary /><div className="stack"><ProvLegend /><Assumptions /></div></div>
+      <Sources />
+    </>
+  );
+  const helpEl = helpOpen && !lern ? (
+    <section id="hilfe" className="help card" aria-labelledby="help-h">
+      <div className="card__head">
+        <h2 id="help-h">{t('calm.help')}</h2>
+        <button type="button" className="btn btn--ghost" onClick={() => setHelpOpen(false)}>{t('calm.close')}</button>
+      </div>
+      <Assumptions />
+      <ProvLegend />
+      <Glossary />
+      <Sources />
+    </section>
+  ) : null;
+  const mainEl = einfach ? einfachMain : lern ? lernMain : detailMain;
 
   return (
-    <div className={`app${adviser ? ' adviser-mode' : ''}`}>
+    <DepthCtx.Provider value={depth}>
+    <div className={`app depth-${depth}${adviser ? ' adviser-mode' : ''}`}>
       <a className="skip-link no-print" href="#answer-h" onClick={(e) => { e.preventDefault(); const el = document.getElementById('answer-h'); if (el) { el.setAttribute('tabindex', '-1'); el.focus(); el.scrollIntoView({ block: 'start' }); } }}>{t('app.skip')}</a>
       <header className="masthead no-print">
         <div className="masthead__title"><h1><a className="brand-link" href={homeHref} aria-label={t('ui.brand_home')} onClick={goHome}>RechtsformCheck</a></h1><p>{t('app.subtitle')}</p></div>
         <div className="masthead__tools">
           <DepthControl value={depth} onChange={(d) => dispatch({ type: 'depth', depth: d })} />
-          <button type="button" className="btn btn--ghost" onClick={copy}>{t('app.copy')}</button>
-          <button type="button" className="btn btn--ghost" onClick={() => dispatch({ type: 'adviser', on: true })}>{t('app.adviser')}</button>
+          <ShareMenu onCopy={copy} onAdviser={() => dispatch({ type: 'adviser', on: true })} />
           <span className="sr-only" role="status" aria-live="polite">{copied}</span>
           {copied && <span className="toast" aria-hidden="true">{copied}</span>}
           <div className="seg seg--lang" role="group" aria-label={t('lang.switch')}>
@@ -202,19 +254,22 @@ function AppInner() {
       ) : narrow ? (
         <main className="layout layout--narrow">
           {quick}
-          {answerEl}
-          {saveEl}
-          {rest}
-          {restEl}
+          {mainEl}
+          {!einfach && rest}
+          {helpEl}
         </main>
       ) : (
         <div className="layout">
-          <aside className="side no-print">{quick}{rest}</aside>
-          <main className="main">{answerEl}{saveEl}{restEl}</main>
+          <aside className="side no-print">{quick}{!einfach && rest}</aside>
+          <main className="main">{mainEl}{helpEl}</main>
         </div>
       )}
 
-      <footer className="footer no-print"><Disclaimer variant="footer" /><p className="footer__links"><a href="#quellen" onClick={() => { const d = document.getElementById('quellen') as HTMLDetailsElement | null; if (d) d.open = true; }}>{t('app.footer_sources')}</a> · {t('app.footer_rest', { locale: LOCALES[lang], profit: formatEur(eff.profit) })}</p></footer>
+      <footer className="footer no-print">
+        <p className="disclaimer disclaimer--footer" role="note">{t('ui.disclaimer')} <button type="button" className="btn btn--link" onClick={() => showHelp(true)}>{t('calm.learn_more')}</button></p>
+        <p className="footer__links"><button type="button" className="btn btn--link" aria-expanded={helpOpen} onClick={() => (helpOpen ? setHelpOpen(false) : showHelp(false))}>{t('calm.help')}</button></p>
+      </footer>
     </div>
+    </DepthCtx.Provider>
   );
 }

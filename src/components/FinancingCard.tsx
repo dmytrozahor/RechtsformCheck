@@ -6,6 +6,7 @@ import { useT } from '../i18n/react';
 import type { Msg } from '../i18n';
 import { Ledger } from './Ledger';
 import { Tooltip } from './Tooltip';
+import { useDepth } from '../state/depth';
 
 const sign = (v: number) => (v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '');
 const money = (v: number) => `${v > 0.5 ? '+' : v < -0.5 ? '−' : ''}${formatEur(Math.abs(v))}`;
@@ -22,6 +23,7 @@ function Row({ m, horizon, applied, onApply, onUnapply }: {
 }) {
   const t = useT();
   const L = useLabels();
+  const lern = useDepth() === 'lern';
   const [open, setOpen] = useState(false);
   const id = useId();
   const w = whatFor(t, m.id);
@@ -32,7 +34,7 @@ function Row({ m, horizon, applied, onApply, onUnapply }: {
     <li className={`fin${applied ? ' measure--applied' : ''}`}>
       <div className="fin__head">
         <strong className="fin__title">{m.title}</strong>
-        <span className={`badge ${m.type === 'dauerhaft' ? 'badge--positive' : 'badge--warning'}`}>{L.type[m.type]}</span>
+        <span className={`${lern ? 'badge' : 'tag'} ${lern ? 'badge' : 'tag'}--${m.type === 'dauerhaft' ? 'positive' : 'warning'}`}>{L.type[m.type]}</span>
         <Tooltip label={t('fin.info', { title: m.title })}><span>{w?.sub}</span></Tooltip>
         <span className="fin__form">{t('ms.applies_to', { form: L.form[m.form] })}</span>
         <div className="fin__actions">

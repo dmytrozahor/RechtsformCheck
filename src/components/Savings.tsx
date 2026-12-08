@@ -4,6 +4,7 @@ import { formatEur, hintMeasuresFor } from '../engine';
 import type { Msg } from '../i18n';
 import { useLabels } from '../labels';
 import { useT } from '../i18n/react';
+import { useDepth } from '../state/depth';
 import { measureValue } from '../useModel';
 import { Ledger } from './Ledger';
 import { Tooltip } from './Tooltip';
@@ -15,15 +16,20 @@ function effectText(m: MeasureResult, h: ViewHorizon, t: Msg): string {
   return t('ms.eff_long', { label, npv: formatEur(e.npv), cum: formatEur(e.cumulative) });
 }
 
-export function MeasureRow({ m, horizon, applied, onApply, onUnapply, detail, salaryLimit, onSalaryLimit, rank }: {
+export function MeasureRow({ m, horizon, applied, onApply, onUnapply, detail, salaryLimit, onSalaryLimit, rank, open: openProp, onToggle }: {
   rank?: RankedMeasure;
+  /** controlled expansion (accordion: one row open at a time) */
+  open?: boolean; onToggle?: () => void;
   m: MeasureResult; horizon: ViewHorizon; applied: boolean; onApply: (a: AppliedMeasure) => void; onUnapply: (id: string) => void;
   detail?: boolean; salaryLimit?: 'faustregel' | 'none'; onSalaryLimit?: (l: 'faustregel' | 'none') => void;
 }) {
   const t = useT();
   const L = useLabels();
   const FL = L.form;
-  const [open, setOpen] = useState(false);
+  const [openLocal, setOpenLocal] = useState(false);
+  const open = openProp ?? openLocal;
+  const toggle = () => (onToggle ? onToggle() : setOpenLocal((o) => !o));
+  const lern = useDepth() === 'lern';
   const id = useId();
   const canApply = !!m.changes || !!m.deltas;
   const v = measureValue(m, horizon);
@@ -32,8 +38,8 @@ export function MeasureRow({ m, horizon, applied, onApply, onUnapply, detail, sa
       <div className="measure__head">
         <div className="measure__title">
           <strong>{m.title}</strong>
-          <span className={`badge ${m.type === 'dauerhaft' ? 'badge--positive' : 'badge--warning'}`}>{L.type[m.type]}</span>
-          <Tooltip label={t('ms.type_label', { type: L.type[m.type] })}><span>{m.type === 'dauerhaft' ? t('ms.type_tip.dauerhaft') : t('ms.type_tip.stundung')}</span></Tooltip>
+          <span className={`${lern ? 'badge' : 'tag'} ${lern ? 'badge' : 'tag'}--${m.type === 'dauerhaft' ? 'positive' : 'warning'}`}>{L.type[m.type]}</span>
+          {lern && <Tooltip label={t('ms.type_label', { type: L.type[m.type] })}><span>{m.type === 'dauerhaft' ? t('ms.type_tip.dauerhaft') : t('ms.type_tip.stundung')}</span></Tooltip>}
         </div>
         <div className="measure__effect num" aria-label={t('ms.effect_aria', { text: effectText(m, horizon, t) })}>
           <span className={v > 0.5 ? 'pos' : ''}>{effectText(m, horizon, t)}</span>
@@ -42,7 +48,7 @@ export function MeasureRow({ m, horizon, applied, onApply, onUnapply, detail, sa
           {canApply && (applied
             ? <button type="button" className="btn btn--ghost" onClick={() => onUnapply(m.id)}>{t('ms.reset')}</button>
             : <button type="button" className="btn" onClick={() => onApply({ id: m.id, changes: m.changes, deltas: m.deltas })}>{t('ms.apply')}</button>)}
-          <button type="button" className="btn btn--link" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>{open ? t('ms.less') : t('ms.details')}</button>
+          <button type="button" className="btn btn--link" aria-expanded={open} aria-controls={id} onClick={toggle}>{open ? t('ms.less') : t('ms.details')}</button>
         </div>
       </div>
       {rank?.makesCheapest && <p className="measure__meta measure__meta--strong">{t('ms.makes_cheapest', { form: FL[m.form], rec: FL[rank.recommended], amount: formatEur(rank.vsRecommended) })}</p>}
@@ -50,7 +56,7 @@ export function MeasureRow({ m, horizon, applied, onApply, onUnapply, detail, sa
       {rank && rank.vsRecommended <= 0.5 && !applied && <p className="measure__meta">{t('ms.only_own', { form: FL[m.form], rec: FL[rank.recommended] })}</p>}
       <p className="measure__meta">
         <span className={`risk risk--${m.risk}`} aria-hidden="true" /> {L.risk[m.risk]} · {m.legalBasis} · {t('ms.applies_to', { form: FL[m.form] })}
-        {applied && <span className="badge badge--positive"> {t('ms.applied')}</span>}
+        {applied && <span className={lern ? 'badge badge--positive' : 'tag tag--positive'}> {t('ms.applied')}</span>}
       </p>
       {open && (
         <div id={id} className="measure__body">
@@ -72,12 +78,15 @@ export function MeasureRow({ m, horizon, applied, onApply, onUnapply, detail, sa
   );
 }
 
-export function SavingsList({ ranked, horizon, applied, limit, onApply, onUnapply, detail, salaryLimit, onSalaryLimit }: {
+export function SavingsList({ ranked, horizon, applied, limit, onApply, onUnapply, detail, salaryLimit, onSalaryLimit, calm }: {
+  /** Detail (§9.9): top rows collapsed, one expanded at a time, no "other legal forms" list */
+  calm?: boolean;
   ranked: { top: RankedMeasure[]; others: RankedMeasure[] }; horizon: ViewHorizon; applied: AppliedMeasure[]; limit?: number;
   onApply: (a: AppliedMeasure) => void; onUnapply: (id: string) => void;
   detail?: boolean; salaryLimit?: 'faustregel' | 'none'; onSalaryLimit?: (l: 'faustregel' | 'none') => void;
 }) {
   const t = useT();
+  const [openId, setOpenId] = useState('');
   const isApplied = (id: string) => applied.some((a) => a.id === id);
   const val = (r: RankedMeasure) => (horizon === 'short' ? r.vsRecommended : measureValue(r.m, horizon));
   const top = [...ranked.top, ...ranked.others.filter((r) => isApplied(r.m.id))].sort((x, y) => val(y) - val(x));
@@ -85,20 +94,21 @@ export function SavingsList({ ranked, horizon, applied, limit, onApply, onUnappl
   const others = ranked.others.filter((r) => !isApplied(r.m.id));
   const row = (r: RankedMeasure) => (
     <MeasureRow key={r.m.id} m={r.m} horizon={horizon} applied={isApplied(r.m.id)} onApply={onApply} onUnapply={onUnapply}
-      detail={detail} salaryLimit={salaryLimit} onSalaryLimit={onSalaryLimit} rank={r} />
+      detail={detail} salaryLimit={salaryLimit} onSalaryLimit={onSalaryLimit} rank={r}
+      {...(calm ? { open: openId === r.m.id, onToggle: () => setOpenId(openId === r.m.id ? '' : r.m.id) } : {})} />
   );
   return (
     <>
       {shown.length
         ? <ul className="measures">{shown.map(row)}</ul>
-        : <p className="hint">{t('ms.none')}</p>}
-      {!shown.length && !detail && others.length > 0 && (
+        : (calm ? null : <p className="hint">{t('ms.none')}</p>)}
+      {!calm && !shown.length && !detail && others.length > 0 && (
         <div className="muted-hint">
           <p className="hint">{t('ms.what_changes')}</p>
           <ul className="measures measures--muted">{row(others[0])}</ul>
         </div>
       )}
-      {detail && others.length > 0 && (
+      {!calm && detail && others.length > 0 && (
         <>
           <h3 className="subhead">{t('ms.others_h')}</h3>
           <p className="hint">{t('ms.others_hint')}</p>

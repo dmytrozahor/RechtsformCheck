@@ -354,3 +354,49 @@ table.results tfoot tr.total th, table.results tfoot tr.total td { font-size: va
   .seg { grid-auto-columns: minmax(0, 1fr); }
   .seg label { padding: 5px 2px; font-size: var(--fs-xs); overflow-wrap: anywhere; hyphens: auto; }
 }
+
+/* ---- §9.9 Calm UI ---- */
+.fold__h { margin: 0; font-size: var(--fs-md); }
+.fold__btn { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: var(--s-2); padding: var(--s-2) var(--s-3); background: transparent; border: 0; color: var(--c-text); font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-sm); text-align: left; cursor: pointer; border-radius: var(--r-md); }
+.fold__btn:hover { background: var(--c-accent-soft); }
+.fold__btn:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+.fold__chev { width: .5em; height: .5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s; flex: none; margin-right: 4px; }
+.fold__btn[aria-expanded="true"] .fold__chev { transform: rotate(-135deg); }
+.block.fold { padding: 0; }
+.more-link { align-self: flex-start; margin-top: var(--s-1); }
+.collapsible { padding: 0; }
+.collapsible__h { margin: 0; font-size: var(--fs-lg); }
+.collapsible__body { padding: 0 var(--s-3) var(--s-3); }
+
+.calm-answer { padding: var(--s-4); }
+.calm-answer .answer__sentence { font-size: var(--fs-xl); margin: 0; }
+.answer__sub { margin: var(--s-2) 0 0; font-size: var(--fs-md); color: var(--c-text-muted); }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--s-3); }
+.tile { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3); border: 1px solid var(--c-border); border-radius: var(--r-lg); background: var(--c-surface); }
+.tile--best { border-color: var(--c-positive); background: var(--c-positive-soft); }
+.tile__name { font-weight: var(--fw-bold); color: var(--c-text); }
+.tile__flag { color: var(--c-positive); font-weight: var(--fw-medium); }
+.tile .stat__value { font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
+.tip-card { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; padding: var(--s-3) var(--s-4); }
+.tip-card__text { margin: 0; flex: 1 1 260px; }
+.tip-card__actions { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; }
+
+.share { position: relative; }
+.share__menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 50; min-width: 220px; display: grid; padding: var(--s-1); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--r-md); box-shadow: var(--shadow); }
+.share__menu button { text-align: left; padding: var(--s-2) var(--s-3); background: transparent; border: 0; border-radius: var(--r-sm); color: var(--c-text); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.share__menu button:hover, .share__menu button:focus-visible { background: var(--c-accent-soft); outline: none; }
+
+.tabs__list { display: flex; gap: var(--s-1); border-bottom: 1px solid var(--c-border); margin-bottom: var(--s-3); flex-wrap: wrap; }
+.tabs__list button { padding: var(--s-2) var(--s-3); background: transparent; border: 0; border-bottom: 3px solid transparent; color: var(--c-text-muted); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.tabs__list button.is-on { color: var(--c-text); border-bottom-color: var(--c-accent); font-weight: var(--fw-bold); }
+.tabs__list button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: -2px; }
+
+.help { margin-top: var(--s-3); display: grid; gap: var(--s-3); }
+.legend-link { margin: var(--s-2) 0 0; }
+.depth-einfach .layout { align-items: start; }
+.depth-einfach .main { display: grid; gap: var(--s-3); align-content: start; }
+.depth-einfach .footer { padding: var(--s-2) var(--s-5); }
+.depth-einfach .side .card, .depth-einfach .side .block { padding-top: var(--s-2); padding-bottom: var(--s-2); }
+@media (max-width: 900px) { .share__menu { right: auto; left: 0; } }
+.tag { font-size: var(--fs-xs); color: var(--c-text-muted); margin-left: var(--s-1); }
+.tag--positive { color: var(--c-positive); font-weight: var(--fw-medium); }

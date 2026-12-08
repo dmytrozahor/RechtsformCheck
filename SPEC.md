@@ -367,3 +367,27 @@ Acceptance (Tester, Playwright task tests on the preview): T1 a freelancer finds
 - Copy-summary and "Für Steuerberater:in" print view follow the UI language, but the adviser view offers a "Deutsch drucken" toggle (German advisers).
 - Ukrainian: natural, professional Ukrainian (not Russian calques), tax terms as used by Ukrainian speakers in Germany; mark for native review in docs.
 - Acceptance: key-parity test (all three dictionaries have identical key sets, no empty strings, all `{params}` placeholders identical); engine test that `compareAll` with en/uk messages yields the same amounts as de; smoke test renders each language; screenshot per language; README gains "Sprachen / Languages" and an English short version.
+
+## 9.9 Calm UI: less information by default (overrides §9.7 where they conflict)
+
+Principle: **one question, one answer, one next step.** Everything else is opt-in. Detail and Lernmodus keep the full depth; *Einfach* is radically reduced.
+
+**Einfach (default)**
+- Inputs: only Gewinn, Gemeinde/Hebesatz (combobox), Gründer:innen, Tätigkeit. No provenance badges, no (i) icons, no Vorlagen, no disclosures. Below them one text link "Weitere Angaben" → switches to Detail and opens the input groups.
+- Answer card: max 2 short lines. Line 1: "**Einzelunternehmen** ist günstiger – **1.610 €** weniger Steuern pro Jahr als eine GmbH." Line 2 (muted): "Eine GmbH lohnt sich bei Ihren Angaben erst ab ca. X € Gewinn." (or "… bis 500.000 € nicht."). No other caveats here; the PersG hint chip only in Detail.
+- Comparison: two (or the eligible) stat tiles side by side — form name, total tax (large), effective rate (small). No table, no Netto/Anteil rows, no horizon tabs, no charts.
+- Savings: show **at most one** lever: "Tipp: <name> – spart ca. X €/Jahr" + "Anwenden" + "Mehr" (→ Detail). If none, show nothing (no empty-state text).
+- Header: brand, depth switch, language switch, and one "Teilen" button (menu with "Zusammenfassung kopieren" and "Für Steuerberater:in"). 
+- Disclaimer exactly once (footer, one line, link "Mehr erfahren" → assumptions in Detail). Remove disclaimer duplicates in cards.
+- Hard limits (tested): in Einfach at 1366×768 everything (inputs, answer, tiles, tip) fits above the fold; ≤ 1 tooltip trigger, 0 provenance badges, 0 `<details>`, ≤ 6 buttons in main content, ≤ 120 words of visible text in main content (excluding numbers and input values).
+
+**Detail**
+- Inputs: Vorlagen as a small row; groups as disclosures, **only one open at a time** (accordion).
+- Tooltips only on result amounts (formula) — not on every label; input labels get a short inline hint text only where needed (max 6 words), no (i) icon.
+- Provenance badges: only in Lernmodus and inside tooltips; in Detail a single legend link "Woher kommen die Werte?".
+- Cards in order: Answer → Vergleich (table + horizon tabs) → Steuern legal sparen (Top 3 collapsed rows, expand one at a time) → Finanzierung (collapsed by default) → Charts (one chart visible, switch Zusammensetzung/Break-even/Kumuliert via tabs) → Szenarien.
+- Glossar and Annahmen move to a "Hilfe" drawer/link in the footer.
+
+**Lernmodus**: unchanged full depth (Rechenkette, KaTeX, badges, Tarif-Visualizer, Glossar).
+
+All texts via i18n (de/en/uk). No engine changes; all 178 tests must stay green.

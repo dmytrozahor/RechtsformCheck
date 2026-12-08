@@ -7,12 +7,18 @@ import { Combobox } from './Combobox';
 import type { ComboOption } from './Combobox';
 import { useT } from '../i18n/react';
 import type { Msg } from '../i18n';
+import { useDepth } from '../state/depth';
 
 interface Props {
   inputs: Inputs;
   prov: (k: string) => Provenance;
   set: (patch: Partial<Inputs>, source?: 'user' | 'preset') => void;
   template: (id: string) => void;
+  /** accordion state of the input groups (Detail / Lernmodus): only one group is open */
+  openGroup?: string;
+  onOpenGroup?: (id: string) => void;
+  /** Einfach: link "Weitere Angaben" below the four inputs */
+  onMore?: () => void;
 }
 
 /** Plain-language validation in the active language. */
@@ -38,6 +44,7 @@ const isNumeric = (v: string) => /^[\d\s.,%]+$/.test(v.trim());
 
 function Gemeinde({ inputs, prov, set }: Pick<Props, 'inputs' | 'prov' | 'set'>) {
   const id = useId();
+  const depth = useDepth();
   const t = useT();
   const presets = useMemo(() => hebesatzPresetsFor(t), [t]);
   const options = useMemo<ComboOption[]>(() => presets.map((p) => ({
@@ -65,20 +72,21 @@ function Gemeinde({ inputs, prov, set }: Pick<Props, 'inputs' | 'prov' | 'set'>)
           listLabel={t('in.gemeinde_list')} emptyText={t('in.gemeinde_empty')} suppressList={isNumeric}
           onSelect={(o) => { const p = presets.find((x) => x.label === o.id); if (p) { setText(p.label); set({ hebesatz: p.value }, 'preset'); } }}
           customRow={{ label: t('in.gemeinde_custom'), onSelect: () => { setText(''); } }}
-          inputProps={{ placeholder: t('in.gemeinde_ph'), 'aria-describedby': `${id}-h`, 'aria-invalid': err ? true : undefined }} />
+          inputProps={{ placeholder: t('in.gemeinde_ph'), 'aria-describedby': (err || depth !== 'einfach') ? `${id}-h` : undefined, 'aria-invalid': err ? true : undefined }} />
         <span className="suffix">{inputs.hebesatz} %</span>
       </div>
-      <p id={`${id}-h`} className={err ? 'hint hint--error' : 'hint'}>{err ?? (preset ? t('in.gemeinde_source', { source: preset.source }) : t('in.gemeinde_hint'))}</p>
+      {(err || depth !== 'einfach') && <p id={`${id}-h`} className={err ? 'hint hint--error' : 'hint'}>{err ?? (preset ? t('in.gemeinde_source', { source: preset.source }) : t('in.gemeinde_hint'))}</p>}
     </div>
   );
 }
 
-export function InputQuick({ inputs: i, prov, set }: Props) {
+export function InputQuick({ inputs: i, prov, set, onMore }: Props) {
   const t = useT();
+  const depth = useDepth();
   const errs = validate(i, t);
   return (
     <form className="card inputs inputs--quick" onSubmit={(e) => e.preventDefault()} aria-label={t('in.quick')}>
-      <h2>{t('in.quick')}</h2>
+      {depth !== 'einfach' && <h2>{t('in.quick')}</h2>}
 
       <AmountField k="profit" label={t('in.profit')} value={i.profit} suffix="€" prov={prov('profit')} placeholder={t('in.profit_ph')} error={errs.profit} onChange={(v) => set({ profit: v })} />
       <Gemeinde inputs={i} prov={prov} set={set} />
@@ -101,24 +109,27 @@ export function InputQuick({ inputs: i, prov, set }: Props) {
         </div>
       </div>
 
+      {depth === 'einfach' && onMore && <button type="button" className="btn btn--link more-link" onClick={onMore}>{t('calm.more_inputs')}</button>}
     </form>
   );
 }
 
-export function InputRest({ inputs: i, prov, set, template }: Props) {
+export function InputRest({ inputs: i, prov, set, template, openGroup = '', onOpenGroup = () => undefined }: Props) {
   const t = useT();
+  const lern = useDepth() === 'lern';
+  const grp = (id: string) => ({ id, open: openGroup === id, onToggle: () => onOpenGroup(openGroup === id ? '' : id) });
   const errs = validate(i, t);
   const templates = useMemo(() => templatesFor(t), [t]);
   return (
     <div className="card inputs inputs--rest" role="group" aria-label={t('in.more')}>
       <div className="templates" role="group" aria-label={t('in.templates')}>
-        <span className="label-text">{t('in.template')}</span> <Badge p="preset" />
+        <span className="label-text">{t('in.template')}</span> {lern && <Badge p="preset" />}
         <div className="chips">
           {templates.map((tp) => <button key={tp.id} type="button" className="tpl" title={tp.description} onClick={() => template(tp.id)}>{tp.label}</button>)}
         </div>
       </div>
 
-      <Block title={t('in.personal')}>
+      <Block {...grp('personal')} title={t('in.personal')}>
         <div className="field">
           <Label k="assessment" text={t('in.assessment')} prov={prov('assessment')} />
           <Segmented name="assessment" label={t('in.assessment_aria')} value={i.assessment} onChange={(v) => set({ assessment: v })}
@@ -129,9 +140,9 @@ export function InputRest({ inputs: i, prov, set, template }: Props) {
         <p className="hint">{t('in.personal_hint')}</p>
       </Block>
 
-      <Block title={t('in.gmbh')}>
+      <Block {...grp('gmbh')} title={t('in.gmbh')}>
         <AmountField k="gfSalary" label={t('in.gf_salary')} value={i.gfSalary} suffix="€" prov={prov('gfSalary')} placeholder={t('in.gf_salary_ph')} error={errs.gfSalary} onChange={(v) => set({ gfSalary: v })} />
-        <p className="hint hint--row"><Badge p="assumption" /> {t('in.no_sv')}</p>
+        <p className="hint hint--row">{lern && <Badge p="assumption" />} {t('in.no_sv')}</p>
         <div className="field">
           <Label htmlFor="method" k="dividendMethod" text={t('in.dividend')} prov={prov('dividendMethod')} />
           <select id="method" value={i.dividendMethod} onChange={(e) => set({ dividendMethod: e.target.value as Inputs['dividendMethod'] })}>
@@ -143,7 +154,7 @@ export function InputRest({ inputs: i, prov, set, template }: Props) {
         <AmountField k="salaryCap" label={t('in.salary_cap')} value={i.salaryCap} suffix="€" prov={prov('salaryCap')} placeholder={t('in.salary_cap_ph')} onChange={(v) => set({ salaryCap: v })} />
       </Block>
 
-      <Block title={t('in.fin')}>
+      <Block {...grp('fin')} title={t('in.fin')}>
         <AmountField k="capitalNeed" label={t('in.capital')} value={i.capitalNeed} suffix="€" prov={prov('capitalNeed')} placeholder={t('in.capital_ph')} onChange={(v) => set({ capitalNeed: v })} />
         <AmountField k="loanShare" label={t('in.loan_share')} value={i.loanShare} scale={100} suffix="%" prov={prov('loanShare')} placeholder="50" error={errs.loanShare} onChange={(v) => set({ loanShare: v })} />
         <AmountField k="bankShare" label={t('in.bank_share')} value={i.bankShare} scale={100} suffix="%" prov={prov('bankShare')} placeholder="0" error={errs.bankShare} onChange={(v) => set({ bankShare: v })} />
@@ -159,19 +170,19 @@ export function InputRest({ inputs: i, prov, set, template }: Props) {
         <AmountField k="retention34a" label={t('in.retention34a')} value={i.retention34a} scale={100} suffix="%" prov={prov('retention34a')} placeholder="50" onChange={(v) => set({ retention34a: Math.min(1, v) })} />
       </Block>
 
-      <Block title={t('in.invest')}>
+      <Block {...grp('invest')} title={t('in.invest')}>
         <AmountField k="plannedInvestment" label={t('in.planned')} value={i.plannedInvestment} suffix="€" prov={prov('plannedInvestment')} placeholder={t('in.planned_ph')} onChange={(v) => set({ plannedInvestment: v })} />
         <AmountField k="investmentAmount" label={t('in.purchase')} value={i.investmentAmount} suffix="€" prov={prov('investmentAmount')} placeholder={t('in.purchase_ph')} onChange={(v) => set({ investmentAmount: v })} />
         <AmountField k="usefulLife" label={t('in.life')} value={i.usefulLife} suffix={t('in.years')} prov={prov('usefulLife')} placeholder={t('in.life_ph')} error={errs.usefulLife} onChange={(v) => set({ usefulLife: Math.max(1, Math.round(v)) })} />
       </Block>
 
-      <Block title={t('in.planning')}>
+      <Block {...grp('planning')} title={t('in.planning')}>
         <AmountField k="profitGrowth" label={t('in.growth')} value={i.profitGrowth} scale={100} suffix="%" prov={prov('profitGrowth')} placeholder="3" error={errs.profitGrowth} onChange={(v) => set({ profitGrowth: v })} />
         <AmountField k="discountRate" label={t('in.discount')} value={i.discountRate} scale={100} suffix="%" prov={prov('discountRate')} placeholder="5" error={errs.discountRate} onChange={(v) => set({ discountRate: v })} />
         <AmountField k="investmentYear" label={t('in.inv_year')} value={i.investmentYear} suffix={t('in.year')} prov={prov('investmentYear')} placeholder="2027" onChange={(v) => set({ investmentYear: Math.min(2035, Math.max(2027, Math.round(v))) })} />
         <label className="check">
           <input type="checkbox" checked={i.distributeAtEnd} onChange={(e) => set({ distributeAtEnd: e.target.checked })} />
-          <span>{t('in.distribute_end')}</span> <Badge p={prov('distributeAtEnd')} />
+          <span>{t('in.distribute_end')}</span> {lern && <Badge p={prov('distributeAtEnd')} />}
         </label>
       </Block>
     </div>

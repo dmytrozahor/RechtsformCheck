@@ -4,13 +4,16 @@ import { inputHelpFor } from '../engine';
 import { LOCALES } from '../i18n';
 import type { Lang } from '../i18n';
 import { useLang } from '../i18n/react';
+import { useDepth } from '../state/depth';
 import type { Provenance } from '../engine';
 import { Badge } from './Badge';
 import { Tooltip } from './Tooltip';
 
 export function Label({ htmlFor, k, text, prov }: { htmlFor?: string; k: string; text: string; prov?: Provenance }) {
   const { t, lang } = useLang();
-  const h = useMemo(() => inputHelpFor(t)[k], [t, k, lang]);
+  const lern = useDepth() === 'lern';
+  // §9.9: (i) icons and provenance badges only in Lernmodus
+  const h = useMemo(() => (lern ? inputHelpFor(t)[k] : undefined), [t, k, lang, lern]);
   return (
     <div className="label-row">
       {htmlFor ? <label htmlFor={htmlFor}>{text}</label> : <span className="label-text">{text}</span>}
@@ -19,7 +22,7 @@ export function Label({ htmlFor, k, text, prov }: { htmlFor?: string; k: string;
           <strong>{h.title}</strong><span>{h.text}</span>{h.lawRef && <span className="tooltip__ref">{h.lawRef}</span>}
         </Tooltip>
       )}
-      {prov && <Badge p={prov} />}
+      {prov && lern && <Badge p={prov} />}
     </div>
   );
 }
@@ -99,11 +102,16 @@ export function Segmented<T extends string>({ label, value, options, onChange, n
   );
 }
 
-export function Block({ title, children, defaultOpen = false }: { title: string; children: ReactNode; defaultOpen?: boolean }) {
+/** Accordion group: the parent decides which group is open (only one at a time). */
+export function Block({ id, title, open, onToggle, children }: { id: string; title: string; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
-    <details className="block fold" open={defaultOpen}>
-      <summary>{title}</summary>
-      <div className="fold-body">{children}</div>
-    </details>
+    <div className={`block fold${open ? ' is-open' : ''}`}>
+      <h3 className="fold__h">
+        <button type="button" className="fold__btn" aria-expanded={open} aria-controls={`fold-${id}`} onClick={onToggle}>
+          <span>{title}</span><span className="fold__chev" aria-hidden="true" />
+        </button>
+      </h3>
+      {open && <div id={`fold-${id}`} className="fold-body">{children}</div>}
+    </div>
   );
 }
