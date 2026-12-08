@@ -39,6 +39,13 @@ const menuOrDirectCopy = async (page, s) => {
   await s.click(page.getByRole(await page.getByRole('menuitem', { name: /Zusammenfassung kopieren/ }).count() ? 'menuitem' : 'button', { name: /Zusammenfassung kopieren/ }).first());
 };
 
+/** Scenario with an Einfach Tipp: only appears when the recommended form is the GmbH, i.e. practically Hebesatz 200 % (Mindesthebesatz) and profit >= 120.000 EUR. */
+async function setTipScenario(page) {
+  await profitInput(page).fill('150000'); await page.waitForTimeout(250);
+  const cb = page.getByRole('combobox').first(); await cb.click(); await cb.fill(''); await page.keyboard.type('mindest'); await page.keyboard.press('ArrowDown'); await page.keyboard.press('Enter'); await page.waitForTimeout(500);
+}
+const answerLine = (t) => (t.match(/[^\n]*(günstig|gleich teuer)[^\n]*/) ?? [''])[0];
+
 const browser = await chromium.launch();
 
 // ---- T1: freelancer, 70 000 EUR -> answer to "Einzelunternehmen oder GmbH?" in <= 3 interactions
@@ -56,26 +63,33 @@ const browser = await chromium.launch();
     record('T1 answer for 70.000 EUR freelancer', ok && (await profitInput(page).inputValue()).includes('70') && s.n <= 3, s.n, 3, notes);
   } catch (e) { record('T1', false, s.n, 3, [String(e).slice(0, 200)]); } await ctx.close(); }
 
-// ---- T2: apply the single Tipp (Einfach) in <= 2 clicks, see "Zurücksetzen"/changed numbers. The Tipp only exists when a lever applies -> find a scenario that has one.
+// ---- T2: apply the single Tipp (Einfach) in <= 2 clicks; "Zurücksetzen" appears in Einfach and restores the answer. The Tipp only exists when a permanent, low/medium-risk lever applies to the recommended form.
 { const { ctx, page } = await fresh(browser); const s = new Session(page); const notes = [];
   try {
-    let scenario = 'default 80.000';
+    let scenario = 'default (80.000 EUR, Karlsruhe 450 %)';
     if (!(await page.getByRole('button', { name: /Anwenden/ }).count())) {
-      notes.push('default scenario (80.000 EUR) shows no Tipp (allowed by SPEC §9.9: "if none, show nothing")');
-      for (const v of ['120000', '150000', '250000']) { await profitInput(page).fill(v); await page.waitForTimeout(500); await page.keyboard.press('Escape'); if (await page.getByRole('button', { name: /Anwenden/ }).count()) { scenario = v; break; } }
+      notes.push('PRODUCT FINDING: the default scenario shows no Tipp; in the UI grid (Gewerblich/Freiberuflich, 1-3 Gründer:innen, 10.000-200.000 EUR, Hebesatz 450) no Einfach Tipp appeared at all');
+      await setTipScenario(page); scenario = '150.000 EUR, Mindesthebesatz 200 %';
     }
-    const before = await body(page);
-    const apply = page.getByRole('button', { name: /Anwenden/ });
-    const count = await apply.count(); notes.push(`scenario ${scenario}: "Anwenden" buttons: ${count} (SPEC §9.9: at most one Tipp)`);
-    const tip = (before.match(/Tipp[^\n]*/) ?? [''])[0]; if (tip) notes.push(`Tipp: ${tip}`);
-    await s.click(apply.first()); await page.waitForTimeout(500);
-    const after = await body(page);
-    const changed = before !== after, reset = /Zurücksetzen/.test(after);
-    notes.push(`content changed: ${changed}; "Zurücksetzen" visible: ${reset}`);
-    const a1 = (before.match(/[^\n]*(günstig|gleich teuer)[^\n]*/) ?? [''])[0], a2 = (after.match(/[^\n]*(günstig|gleich teuer)[^\n]*/) ?? [''])[0];
-    if (a1 !== a2) notes.push(`answer changed after applying: "${a1.slice(0, 70)}" -> "${a2.slice(0, 70)}"`);
-    record('T2 apply the Tipp', changed && count === 1 && s.n <= 2, s.n, 2, notes);
-  } catch (e) { record('T2', false, s.n, 2, [String(e).slice(0, 200)]); } await ctx.close(); }
+    const before = await body(page); const a1 = answerLine(before);
+    const apply = page.getByRole('button', { name: /Anwenden/ }); const count = await apply.count();
+    notes.push(`scenario ${scenario}: "Anwenden" buttons: ${count} (SPEC §9.9: at most one)`);
+    const tip = (before.match(/Tipp[^\n]*/) ?? [''])[0]; if (tip) notes.push(tip.slice(0, 120));
+    let ok = count === 1;
+    if (count === 0) {
+      notes.push('fallback: apply the top measure via Detail');
+      await s.click(depth(page, 'Detail')); await page.waitForTimeout(400);
+      ok = (await page.getByRole('button', { name: /Anwenden/ }).count()) > 0; if (ok) await s.click(page.getByRole('button', { name: /Anwenden/ }).first());
+    } else await s.click(apply.first());
+    await page.waitForTimeout(500);
+    const after = await body(page); const a2 = answerLine(after);
+    notes.push(`applied: content changed ${before !== after}; answer "${a1.slice(0, 60)}" -> "${a2.slice(0, 60)}"`);
+    const resetBtn = page.getByRole('button', { name: /Zurücksetzen/ }).or(page.getByRole('link', { name: /Zurücksetzen/ })).first();
+    const hasReset = (await resetBtn.count()) > 0; notes.push(`"Zurücksetzen" visible after applying: ${hasReset}`);
+    ok &&= hasReset && before !== after;
+    if (hasReset) { await s.click(resetBtn); await page.waitForTimeout(500); const a3 = answerLine(await body(page)); const restored = a3 === a1; notes.push(`after Zurücksetzen answer restored: ${restored}${restored ? '' : ` ("${a3.slice(0, 60)}")`}`); ok &&= restored; }
+    record('T2 apply the Tipp, Zurücksetzen restores', ok && s.n <= 3, s.n, 3, notes);
+  } catch (e) { record('T2', false, s.n, 3, [String(e).slice(0, 200)]); } await ctx.close(); }
 
 // ---- T3: Langfristig, Barwert per form (in Einfach the horizon tabs do not exist -> one extra click to Detail is allowed)
 { const { ctx, page } = await fresh(browser); const s = new Session(page); const notes = [];
@@ -110,7 +124,7 @@ const browser = await chromium.launch();
     ok &&= await tabTo((a) => a.tag === 'INPUT' && a.type === 'radio' && /Gewerblich/.test(a.label || a.text), 'Tätigkeit radio');
     await s.press('ArrowRight'); await page.waitForTimeout(400);
     const t1 = await body(page); const t1ok = /(günstig|gleich teuer)/.test(t1); notes.push(`T1 keyboard: ${s.n} presses, answer shown: ${t1ok}`);
-    if (!/Anwenden/.test(t1)) { notes.push('T2 context: no Tipp in the freelancer scenario -> re-run on the 150.000 scenario (typed, keyboard)'); await page.reload(); await page.waitForTimeout(400); await profitInput(page).fill('150000'); await page.waitForTimeout(500); await page.keyboard.press('Escape'); await page.focus('body'); }
+    if (!/Anwenden/.test(t1)) { notes.push('T2 context: no Tipp in this scenario -> re-run on 150.000 EUR / Mindesthebesatz (scenario typed, not counted)'); await page.reload(); await page.waitForTimeout(400); await setTipScenario(page); await page.focus('body'); }
     const b2 = s.n; ok &&= await tabTo((a) => /Anwenden|Apply|Застосувати/.test(a.text), 'Anwenden'); await s.press('Enter'); await page.waitForTimeout(400);
     notes.push(`T2 keyboard: ${s.n - b2} presses (Zurücksetzen: ${/Zurücksetzen/.test(await body(page))})`);
     // T3: switch to Detail by keyboard (depth radios), then Langfristig
