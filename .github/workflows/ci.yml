@@ -27,9 +27,8 @@ jobs:
         run: npm test
       - name: Type-check engine (strict)
         run: npm run typecheck:engine
-      - name: Type-check UI (non-blocking until first green run)
+      - name: Type-check UI
         run: npm run typecheck
-        continue-on-error: true
 
   build:
     name: Build site
